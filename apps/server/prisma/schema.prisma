@@ -62,11 +62,16 @@ model Workspace {
   id            String            @id @default(cuid())
   name          String
   createdAt     DateTime          @default(now())
+  /// When the sweep ends this workspace for good. Null means it never expires.
+  expiresAt     DateTime?
 
   members       WorkspaceMember[]
   channels      Channel[]
   directMessages DirectMessage[]
   invites       WorkspaceInvites[]
+
+  // The sweep asks for the workspaces whose expiry has passed.
+  @@index([expiresAt])
 }
 
 model WorkspaceMember {

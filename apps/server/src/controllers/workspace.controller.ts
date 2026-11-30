@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { new_workspace_schema } from "../types/request.schema";
+import { expiryFor, new_workspace_schema } from "../types/request.schema";
 import { prisma } from "../db";
 import crypto from "crypto";
 import { publishEvent } from "../socket/bus";
@@ -25,7 +25,10 @@ export async function createWorkspace(req: Request, res: Response) {
 
         const workspace = await prisma.$transaction(async (tx) => {
             const createdWorkspace = await tx.workspace.create({
-                data: { name: parsedBody.data.name }
+                data: {
+                    name: parsedBody.data.name,
+                    expiresAt: expiryFor(parsedBody.data.expiresIn),
+                }
             });
 
             await tx.workspaceMember.create({
@@ -58,7 +61,8 @@ export async function createWorkspace(req: Request, res: Response) {
 
         res.status(201).json({
             message: `Workspace "${parsedBody.data.name}" created successfully`,
-            workspaceId: workspace.id
+            workspaceId: workspace.id,
+            expiresAt: workspace.expiresAt,
         })
         
     }
@@ -76,13 +80,14 @@ export async function listWorkspaces(req: Request, res: Response) {
         const memberships = await prisma.workspaceMember.findMany({
             where: { userId: req.userId },
             orderBy: { joinedAt: "asc" },
-            include: { workspace: { select: { id: true, name: true } } }
+            include: { workspace: { select: { id: true, name: true, expiresAt: true } } }
         });
 
         res.status(200).json({
             workspaces: memberships.map((membership) => ({
                 id: membership.workspace.id,
                 name: membership.workspace.name,
+                expiresAt: membership.workspace.expiresAt,
                 role: membership.role
             }))
         });
