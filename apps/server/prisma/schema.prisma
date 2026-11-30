@@ -82,7 +82,7 @@ model WorkspaceMember {
   joinedAt    DateTime  @default(now())
 
   user        User      @relation(fields: [userId], references: [id])
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([userId, workspaceId])
   // The unique index leads with userId, so it cannot serve "everyone in this workspace".
@@ -95,7 +95,7 @@ model Channel {
   workspaceId String
   createdAt   DateTime        @default(now())
 
-  workspace   Workspace       @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   members     ChannelMember[]
   messages    Message[]
 
@@ -110,7 +110,7 @@ model ChannelMember {
   lastReadMessageId String?
 
   user              User     @relation(fields: [userId], references: [id])
-  channel           Channel  @relation(fields: [channelId], references: [id])
+  channel           Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
   lastReadMessage   Message? @relation("LastRead", fields: [lastReadMessageId], references: [id], onDelete: SetNull)
 
   @@unique([userId, channelId])
@@ -128,7 +128,7 @@ model Message {
   createdAt       DateTime @default(now())
 
   sender          User     @relation(fields: [senderId], references: [id])
-  channel         Channel  @relation(fields: [channelId], references: [id])
+  channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
   readBy          ChannelMember[] @relation("LastRead")
 
   // Postgres treats NULLs as distinct, so sends without a clientMessageId never collide.
@@ -147,7 +147,7 @@ model DirectMessage {
 
   sender      User      @relation("SentDMs", fields: [senderId], references: [id])
   receiver    User      @relation("ReceivedDMs", fields: [receiverId], references: [id])
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   // A conversation is read as two (sender, receiver) pairs inside one workspace, newest first.
   @@index([workspaceId, senderId, receiverId, createdAt])
@@ -161,7 +161,7 @@ model WorkspaceInvites {
   createdId   String
   expiresAt   DateTime
 
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
 }
