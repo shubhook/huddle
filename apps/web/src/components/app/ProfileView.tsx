@@ -5,7 +5,8 @@ import type { Theme } from "@/components/app/useTheme";
 
 interface ProfileViewProps {
   username: string;
-  email: string;
+  /** Null for a guest, who has no account. */
+  email: string | null;
   avatarUrl?: string;
   /** Resolves when saved, rejects with a message to show. Omit to hide photo controls. */
   onAvatarUpload?: (file: File) => Promise<void>;
@@ -59,7 +60,7 @@ export function ProfileView({
           <Avatar name={username} tone={1} src={avatarUrl} />
           <div>
             <h2>{username}</h2>
-            <p>{email}</p>
+            <p>{email ?? "Guest in this workspace"}</p>
           </div>
         </div>
 
@@ -69,10 +70,17 @@ export function ProfileView({
             <strong>Username</strong>
             <span>{username}</span>
           </div>
-          <div className="rowline">
-            <strong>Email</strong>
-            <span>{email}</span>
-          </div>
+          {email === null ? (
+            <div className="rowline">
+              <strong>Guest</strong>
+              <span>No account. Signing out ends your access for good.</span>
+            </div>
+          ) : (
+            <div className="rowline">
+              <strong>Email</strong>
+              <span>{email}</span>
+            </div>
+          )}
           {onAvatarUpload && (
             <div className="rowline">
               <strong>Photo</strong>

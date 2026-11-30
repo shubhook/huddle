@@ -15,7 +15,8 @@ datasource db {
 model User {
   id                     String          @id @default(cuid())
   username               String          @unique
-  email                  String          @unique
+  /// Null only for guests, who join with a display name and no account.
+  email                  String?         @unique
   hashedPassword         String?
   /// GitHub's numeric user id. Sign-in with GitHub matches on this, never on email alone.
   githubId               String?         @unique
@@ -23,6 +24,17 @@ model User {
   avatarId               String?
   createdAt              DateTime        @default(now())
 
+  /// A guest joined one workspace by link, with no email or password. Ending that workspace deletes them.
+  isGuest                Boolean         @default(false)
+  /// The workspace a guest belongs to. SET NULL only so a guest can never block a workspace delete;
+  /// the end path deletes the guest itself, and the sweep removes any left with NULL.
+  guestWorkspaceId       String?
+  /// The name a guest typed. Shown in place of the generated username.
+  displayName            String?
+  /// Lowercased display name, so two guests in one workspace cannot pick the same name.
+  guestNameKey           String?
+
+  guestWorkspace         Workspace?      @relation("WorkspaceGuests", fields: [guestWorkspaceId], references: [id], onDelete: SetNull)
   workspaces             WorkspaceMember[]
   channels               ChannelMember[]
   messages               Message[]
@@ -30,6 +42,9 @@ model User {
   receivedDirectMessages DirectMessage[] @relation("ReceivedDMs")
   sessions               Session[]
   avatar                 UserAvatar?
+
+  // NULLs are distinct in Postgres, so registered users (both columns NULL) never collide.
+  @@unique([guestWorkspaceId, guestNameKey])
 }
 
 /// The picture bytes live apart from User so that loading a user never drags them along.
@@ -62,11 +77,17 @@ model Workspace {
   id            String            @id @default(cuid())
   name          String
   createdAt     DateTime          @default(now())
+  /// When the sweep ends this workspace for good. Null means it never expires.
+  expiresAt     DateTime?
 
   members       WorkspaceMember[]
   channels      Channel[]
   directMessages DirectMessage[]
   invites       WorkspaceInvites[]
+  guests        User[]            @relation("WorkspaceGuests")
+
+  // The sweep asks for the workspaces whose expiry has passed.
+  @@index([expiresAt])
 }
 
 model WorkspaceMember {
@@ -77,7 +98,7 @@ model WorkspaceMember {
   joinedAt    DateTime  @default(now())
 
   user        User      @relation(fields: [userId], references: [id])
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@unique([userId, workspaceId])
   // The unique index leads with userId, so it cannot serve "everyone in this workspace".
@@ -90,7 +111,7 @@ model Channel {
   workspaceId String
   createdAt   DateTime        @default(now())
 
-  workspace   Workspace       @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   members     ChannelMember[]
   messages    Message[]
 
@@ -105,7 +126,7 @@ model ChannelMember {
   lastReadMessageId String?
 
   user              User     @relation(fields: [userId], references: [id])
-  channel           Channel  @relation(fields: [channelId], references: [id])
+  channel           Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
   lastReadMessage   Message? @relation("LastRead", fields: [lastReadMessageId], references: [id], onDelete: SetNull)
 
   @@unique([userId, channelId])
@@ -123,7 +144,7 @@ model Message {
   createdAt       DateTime @default(now())
 
   sender          User     @relation(fields: [senderId], references: [id])
-  channel         Channel  @relation(fields: [channelId], references: [id])
+  channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
   readBy          ChannelMember[] @relation("LastRead")
 
   // Postgres treats NULLs as distinct, so sends without a clientMessageId never collide.
@@ -142,7 +163,7 @@ model DirectMessage {
 
   sender      User      @relation("SentDMs", fields: [senderId], references: [id])
   receiver    User      @relation("ReceivedDMs", fields: [receiverId], references: [id])
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   // A conversation is read as two (sender, receiver) pairs inside one workspace, newest first.
   @@index([workspaceId, senderId, receiverId, createdAt])
@@ -156,7 +177,7 @@ model WorkspaceInvites {
   createdId   String
   expiresAt   DateTime
 
-  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
 }

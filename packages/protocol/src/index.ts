@@ -82,6 +82,16 @@ export const serverFrameSchema = z.discriminatedUnion("type", [
         type: z.literal("channel_deleted"),
         channelId: z.string(),
     }),
+    /**
+     * The workspace was ended by its owner or reached its expiry, and everything in it is
+     * deleted. The socket no longer receives its channels. Guests are disconnected next,
+     * with CLOSE_WORKSPACE_ENDED.
+     */
+    z.object({
+        type: z.literal("workspace_ended"),
+        workspaceId: z.string(),
+        reason: z.enum(["ended", "expired"]),
+    }),
     /** Sent once per connection: the socket now receives every one of these channels. */
     z.object({
         type: z.literal("subscribed"),
@@ -108,3 +118,37 @@ export const MAX_FRAME_BYTES = 16 * 1024;
 
 /** Close code the client treats as "your session is gone, do not reconnect". */
 export const CLOSE_SESSION_ENDED = 4401;
+
+/** Close code for "the one workspace this guest belonged to has ended". Do not reconnect. */
+export const CLOSE_WORKSPACE_ENDED = 4410;
+
+export const MAX_DISPLAY_NAME_LENGTH = 32;
+
+/**
+ * Tidies a name a guest typed: NFC, no control or invisible format characters (zero-width
+ * spaces, direction overrides), whitespace runs collapsed to one space, trimmed. Without
+ * this, "Sam" and "Sam​" would look identical and both pass the uniqueness check.
+ */
+export function cleanDisplayName(raw: string): string {
+    return raw
+        .normalize("NFC")
+        .replace(/[\p{Cc}\p{Cf}]/gu, "")
+        .replace(/\s+/gu, " ")
+        .trim();
+}
+
+/** What two names are compared on. "Sam" and "sam" are the same name. */
+export function displayNameKey(name: string): string {
+    return cleanDisplayName(name).toLowerCase();
+}
+
+/** A guest's display name, cleaned. Length counts characters as people see them, not UTF-16 units. */
+export const guestDisplayName = z
+    .string()
+    .max(512, "name is too long")
+    .transform(cleanDisplayName)
+    .refine((name) => [...name].length >= 1, "name is required")
+    .refine(
+        (name) => [...name].length <= MAX_DISPLAY_NAME_LENGTH,
+        `name must be at most ${MAX_DISPLAY_NAME_LENGTH} characters`,
+    );

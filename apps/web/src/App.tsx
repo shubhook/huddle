@@ -14,6 +14,7 @@ import { LandingPage } from "@/pages/LandingPage";
 import { SigninPage } from "@/pages/SigninPage";
 import { SignupPage } from "@/pages/SignupPage";
 import { WorkspaceSetupPage } from "@/pages/WorkspaceSetupPage";
+import { HuddleEndedPage } from "@/pages/HuddleEndedPage";
 import "./index.css";
 import {
   type CurrentUser,
@@ -33,8 +34,9 @@ import {
   cacheUser,
   cacheWorkspaces,
   clearCache,
+  forgetWorkspace,
 } from "./lib/cache";
-import { onSessionEnded } from "./lib/ws";
+import { onSessionEnded, onWorkspaceClosed } from "./lib/ws";
 
 /** What the server means by each code it puts in #/signin/<code> after a GitHub attempt. */
 const GITHUB_SIGNIN_NOTICES: Record<string, string> = {
@@ -102,8 +104,22 @@ export function App() {
   useEffect(
     () =>
       onSessionEnded(() => {
+        // A guest's session only ends when their workspace does, so show that, not sign-in.
+        const wasGuest = cachedUser()?.isGuest === true;
         clearCache();
         setCurrentUser(null);
+        if (wasGuest) navigateTo("/ended", { replace: true });
+      }),
+    [],
+  );
+
+  // A guest's only workspace ended and the server deleted the guest with it.
+  useEffect(
+    () =>
+      onWorkspaceClosed(() => {
+        clearCache();
+        setCurrentUser(null);
+        navigateTo("/ended", { replace: true });
       }),
     [],
   );
@@ -131,6 +147,24 @@ export function App() {
     }
   }, [route, currentUser]);
 
+  // The join screen sends members of the invite's workspace straight in, so it needs a fresh list.
+  useEffect(() => {
+    if (route !== "/join" || !currentUser) return;
+    let cancelled = false;
+    listWorkspaces()
+      .then((list) => {
+        if (cancelled) return;
+        setWorkspaces(list);
+        cacheWorkspaces(list);
+      })
+      .catch(() => {
+        // The cached list stays. Joining again just reports that the user is already a member.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [route, currentUser]);
+
   // The URL carries the workspace id (#/app/<id>) so a refresh keeps it. When it
   // is missing or not one of the user's workspaces, fall back to their first
   // one, or to workspace creation if they have none.
@@ -151,6 +185,13 @@ export function App() {
         setWorkspaces(list);
         cacheWorkspaces(list);
         if (list.some((workspace) => workspace.id === workspaceId)) return;
+
+        // A link to a workspace the user is not in: ended, or never theirs. Same screen either way.
+        if (workspaceId) {
+          forgetWorkspace(workspaceId);
+          navigateTo("/ended", { replace: true });
+          return;
+        }
 
         const fallback = list[0];
         if (fallback) {
@@ -209,13 +250,25 @@ export function App() {
     );
   }
 
+  if (route === "/ended") {
+    const hasAccount = Boolean(currentUser && !currentUser.isGuest);
+    return (
+      <HuddleEndedPage
+        hasAccount={hasAccount}
+        onContinue={() => navigateTo(hasAccount ? "/app" : "/", { replace: true })}
+      />
+    );
+  }
+
   if (route === "/join") {
     if (!sessionChecked) return null;
+    const token = inviteCodeFromHash();
     return (
       <JoinPage
-        signedIn={currentUser !== null}
+        key={token}
+        currentUser={currentUser}
+        memberOf={workspaces.map((workspace) => workspace.id)}
         onSignIn={() => {
-          const token = inviteCodeFromHash();
           try {
             if (token) sessionStorage.setItem(PENDING_INVITE_KEY, token);
           } catch {
@@ -223,10 +276,27 @@ export function App() {
           }
           navigateTo("/signin");
         }}
-        onJoin={async (token) => {
-          const { workspaceId: joinedWorkspaceId } = await joinWorkspace(token);
+        onSignOut={async () => {
+          try {
+            await logout();
+          } finally {
+            clearCache();
+            setWorkspaces([]);
+            setCurrentUser(null);
+          }
+        }}
+        onJoin={async (inviteToken) => {
+          const { workspaceId: joinedWorkspaceId } = await joinWorkspace(inviteToken);
           navigateTo("/app", { workspaceId: joinedWorkspaceId });
         }}
+        onGuestJoined={async (joinedWorkspaceId) => {
+          setCurrentUser(await getCurrentUser());
+          navigateTo("/app", { workspaceId: joinedWorkspaceId });
+        }}
+        onOpenWorkspace={(id) => navigateTo("/app", { workspaceId: id })}
+        onLeaveEnded={() =>
+          navigateTo(currentUser && !currentUser.isGuest ? "/app" : "/", { replace: true })
+        }
       />
     );
   }
@@ -253,6 +323,12 @@ export function App() {
         workspaceId={workspaceId}
         onSelectWorkspace={(id) => navigateTo("/app", { workspaceId: id })}
         onCreateWorkspace={() => navigateTo("/workspace/create")}
+        onWorkspaceEnded={(endedId) => {
+          forgetWorkspace(endedId);
+          setWorkspaces((current) => current.filter((workspace) => workspace.id !== endedId));
+          // Only the open workspace sends the user to the ended screen. Others just leave the list.
+          if (endedId === workspaceId) navigateTo("/ended", { replace: true });
+        }}
         onAvatarChange={(avatarId) =>
           setCurrentUser((current) => (current ? { ...current, avatarId } : current))
         }

@@ -3,9 +3,27 @@ import { clientMessageId, MAX_MESSAGE_LENGTH, messageContent } from "@huddle/pro
 
 export { clientMessageId, MAX_MESSAGE_LENGTH, messageContent };
 
+/** How long a new workspace lives before the sweep ends it. */
+export const WORKSPACE_LIFETIMES = {
+    "1h": 60 * 60 * 1000,
+    "24h": 24 * 60 * 60 * 1000,
+    "7d": 7 * 24 * 60 * 60 * 1000,
+    never: null,
+} as const;
+
+export type WorkspaceLifetime = keyof typeof WORKSPACE_LIFETIMES;
+
 export const new_workspace_schema = z.object({
-    name: z.string().min(1, "name is required")
+    name: z.string().min(1, "name is required"),
+    // Defaults to never so clients written before expiry existed keep their old behaviour.
+    expiresIn: z.enum(["1h", "24h", "7d", "never"]).default("never"),
 });
+
+/** The expiry time for a lifetime picked now, or null for never. */
+export function expiryFor(lifetime: WorkspaceLifetime, now = Date.now()): Date | null {
+    const ms = WORKSPACE_LIFETIMES[lifetime];
+    return ms === null ? null : new Date(now + ms);
+}
 
 export const new_channel_schema = z.object({
     name: z

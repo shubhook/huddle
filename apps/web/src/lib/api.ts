@@ -64,17 +64,32 @@ export interface WorkspaceSummary {
     id: string;
     name: string;
     role: string;
+    /** When the workspace ends for good. Null means never. */
+    expiresAt: string | null;
 }
+
+/** How long a new workspace lives. The server accepts exactly these. */
+export type WorkspaceLifetime = "1h" | "24h" | "7d" | "never";
+
+export const WORKSPACE_LIFETIMES: { value: WorkspaceLifetime; label: string }[] = [
+    { value: "1h", label: "1 hour" },
+    { value: "24h", label: "24 hours" },
+    { value: "7d", label: "7 days" },
+    { value: "never", label: "Never" },
+];
 
 export async function listWorkspaces(): Promise<WorkspaceSummary[]> {
     const res = await axios.get(`${API_URL}/workspaces`, { withCredentials: true });
     return res.data.workspaces;
 }
 
-export async function createWorkspace(name: string): Promise<{ workspaceId: string }> {
+export async function createWorkspace(
+    name: string,
+    expiresIn: WorkspaceLifetime,
+): Promise<{ workspaceId: string; expiresAt: string | null }> {
     const res = await axios.post(
       `${API_URL}/workspaces`,
-      { name },
+      { name, expiresIn },
       { withCredentials: true }
     );
     return res.data;
@@ -85,6 +100,48 @@ export async function createInvite(workspaceId: string): Promise<{ token: string
       `${API_URL}/workspaces/${workspaceId}/invite`,
       {},
       { withCredentials: true }
+    );
+    return res.data;
+}
+
+/** What an invite link opens, or "gone" for every link that no longer works. */
+export type InvitePreview =
+    | { kind: "open"; workspaceId: string; workspaceName: string; expiresAt: string | null }
+    | { kind: "gone" };
+
+/** True for the server's one answer to a dead link: ended, revoked, expired or unknown. */
+export function isGone(error: unknown): boolean {
+    return (
+        axios.isAxiosError(error) &&
+        error.response?.status === 404 &&
+        (error.response.data as { status?: unknown } | undefined)?.status === "gone"
+    );
+}
+
+/** The server's machine-readable error code, such as "name_taken", when it sent one. */
+export function apiErrorCode(error: unknown): string | undefined {
+    if (!axios.isAxiosError(error)) return undefined;
+    const code = (error.response?.data as { code?: unknown } | undefined)?.code;
+    return typeof code === "string" ? code : undefined;
+}
+
+/** Needs no session. */
+export async function getInvitePreview(token: string): Promise<InvitePreview> {
+    try {
+        const res = await axios.get(`${API_URL}/invites/${encodeURIComponent(token)}`);
+        return { kind: "open", ...res.data };
+    } catch (error) {
+        if (isGone(error)) return { kind: "gone" };
+        throw error;
+    }
+}
+
+/** Joins with only a display name. The server sets the session cookie. */
+export async function joinAsGuest(token: string, displayName: string): Promise<{ workspaceId: string }> {
+    const res = await axios.post(
+      `${API_URL}/invites/${encodeURIComponent(token)}/guest`,
+      { displayName },
+      { withCredentials: true },
     );
     return res.data;
 }
@@ -121,6 +178,7 @@ export interface ChannelMember {
     id: string;
     username: string;
     avatarId: string | null;
+    isGuest?: boolean;
     /** Workspace role: "owner", "admin" or "member". */
     role: string;
 }
@@ -138,7 +196,12 @@ export async function getChannelDetails(channelId: string): Promise<ChannelDetai
     return res.data.data;
 }
 
-/** Owners and admins only. Members get a channel_deleted frame over the socket. */
+/** Owner only. Deletes the workspace and everything in it for good. Members get workspace_ended. */
+export async function endWorkspace(workspaceId: string): Promise<void> {
+    await axios.delete(`${API_URL}/workspaces/${workspaceId}`, { withCredentials: true });
+}
+
+/** Ends the channel for good. Owners and admins only. Members get a channel_deleted frame over the socket. */
 export async function deleteChannel(channelId: string): Promise<void> {
     await axios.delete(`${API_URL}/channels/${channelId}`, { withCredentials: true });
 }
@@ -167,6 +230,8 @@ export async function markChannelRead(channelId: string, messageId: string): Pro
       id: string;
       name: string;
       createdAt: string;
+      /** When the workspace ends for good. Null means never. */
+      expiresAt: string | null;
     };
     channels: {
       id: string;
@@ -185,8 +250,12 @@ export async function markChannelRead(channelId: string, messageId: string): Pro
   
   export interface CurrentUser {
     id: string;
+    /** For a guest, the display name they picked. */
     username: string;
-    email: string;
+    /** Null for guests. */
+    email: string | null;
+    /** Joined one workspace by link, with no account. Absent in user records cached before guests existed. */
+    isGuest?: boolean;
     /** Changes on each upload. Null when the user has no picture. */
     avatarId: string | null;
 }

@@ -1,6 +1,6 @@
 # Huddle
 
-Live team chat. You join a workspace, open a channel, and messages show up as they are sent.
+Live chat that does not last. You start a workspace, share a link, and messages show up as they are sent. When the owner ends it, or it reaches its expiry, the workspace and every message in it are deleted for good.
 
 I built this to learn WebSockets. The rest of the app exists so that socket has somewhere real to live.
 
@@ -10,8 +10,9 @@ Live: [chatonhuddle.vercel.app](https://chatonhuddle.vercel.app). Web on Vercel,
 
 ## Features
 
-- Email and password accounts, optional GitHub OAuth
-- Workspaces, channels, and invite links that expire in 7 days
+- Email and password accounts, optional GitHub OAuth, or join by link as a guest with only a name
+- Workspaces that end after 1 hour, 24 hours, 7 days, or when the owner ends them. Ending deletes everything
+- Channels the owner can end on their own, and invite links that expire with the workspace
 - Message history over REST, live chat over WebSocket
 - Acks, reconnect with backoff, and a session that can actually be revoked
 - Redis pub/sub when you run more than one API process. Without it, each process talks only to its own sockets
@@ -65,6 +66,7 @@ docs/              setup and how each piece works
 - [Architecture](./docs/architecture.md)
 - [Auth and sessions](./docs/auth.md)
 - [Workspaces and channels](./docs/workspaces.md)
+- [Temporary workspaces](./docs/temporary.md)
 - [Realtime](./docs/realtime.md)
 - [Web client](./docs/web.md)
 - [HTTP and WebSocket API](./docs/api.md)

@@ -2,6 +2,7 @@ import type { WebSocketServer } from "ws";
 import { prisma } from "../db";
 import { env } from "../utils/env";
 import { pruneExpiredSessions } from "../services/session.service";
+import { startWorkspaceSweep } from "../jobs/workspace-sweep";
 import { accessibleChannelPairs } from "../services/channel-access";
 import { closeSocketsForSessions, connectedSessionIds, evictFromChannel, subscriptionsByUser } from "./state";
 import type { AuthenticatedWebSocket } from "./types";
@@ -90,6 +91,8 @@ export function startMaintenance(wss: WebSocketServer) {
     void prune();
     const pruneTimer = setInterval(prune, PRUNE_EVERY_MS);
 
+    const stopSweep = startWorkspaceSweep(env.workspaceSweepMs);
+
     // Do not keep the process alive just for these timers.
     heartbeat.unref();
     recheck.unref();
@@ -99,5 +102,6 @@ export function startMaintenance(wss: WebSocketServer) {
         clearInterval(heartbeat);
         clearInterval(recheck);
         clearInterval(pruneTimer);
+        stopSweep();
     });
 }

@@ -17,6 +17,7 @@ import {
 import { z } from "zod";
 import { timingSafeEqual } from "node:crypto";
 import { resolveGithubUser } from "../services/github-identity";
+import { nameFields, publicName } from "../services/names";
 
 /**
  * One message for a taken email and a taken username, so the response does not say which
@@ -237,7 +238,7 @@ export async function getCurrentUser(req: Request, res: Response) {
     try {
         const user = await prisma.user.findUnique({
             where: { id: req.userId },
-            select: { id: true, username: true, email: true, avatarId: true },
+            select: { id: true, ...nameFields, email: true, avatarId: true, isGuest: true },
         });
 
         if (!user) {
@@ -245,7 +246,16 @@ export async function getCurrentUser(req: Request, res: Response) {
             return;
         }
 
-        res.status(200).json({ user });
+        // A guest's username is generated and never shown, so it is replaced by the name they picked.
+        res.status(200).json({
+            user: {
+                id: user.id,
+                username: publicName(user),
+                email: user.email,
+                avatarId: user.avatarId,
+                isGuest: user.isGuest,
+            },
+        });
     } catch (e) {
         console.error(e);
         const { status, message } = mapPrismaAuthError(e);

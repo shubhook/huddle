@@ -1,0 +1,24 @@
+import { AccountLayout } from "@/components/account/AccountLayout";
+
+interface HuddleEndedPageProps {
+  /** Signed-in users with an account go back to their workspaces. Everyone else goes home. */
+  hasAccount: boolean;
+  onContinue: () => void;
+}
+
+/**
+ * The one screen for a huddle that is not there: ended by its owner, expired, or a link
+ * that never worked. It never says which, so an old link reveals nothing.
+ */
+export function HuddleEndedPage({ hasAccount, onContinue }: HuddleEndedPageProps) {
+  return (
+    <AccountLayout
+      title="This huddle has ended or never existed."
+      lede="Its channels and messages are gone for good. If someone sent you this link, ask them for a new one."
+    >
+      <button type="button" className="btn btn--primary" onClick={onContinue} autoFocus>
+        {hasAccount ? "Go to your workspaces" : "Back to Huddle"}
+      </button>
+    </AccountLayout>
+  );
+}

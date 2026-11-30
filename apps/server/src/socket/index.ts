@@ -18,6 +18,7 @@ import {
     deliverChannelDeleted,
     deliverChannelsJoined,
     deliverToChannel,
+    deliverWorkspaceEnded,
     registerSocket,
     sendError,
     socketCountForUser,
@@ -199,6 +200,7 @@ export function setupWebSocket(app: Express) {
         else if (event.kind === "revoke_sessions") closeSocketsForSessions(event.sessionIds);
         else if (event.kind === "channel_deleted") deliverChannelDeleted(event.channelId, event.userIds);
         else if (event.kind === "channels_joined") deliverChannelsJoined(event.userIds, event.channelIds);
+        else if (event.kind === "workspace_ended") deliverWorkspaceEnded(event);
     });
     void startBus();
     startMaintenance(wss);

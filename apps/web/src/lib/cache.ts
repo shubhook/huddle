@@ -80,6 +80,19 @@ export function cacheWorkspace(workspaceId: string, snapshot: WorkspaceSnapshot)
   write(workspaceKey(workspaceId), { ...snapshot, messages });
 }
 
+/**
+ * Drops an ended workspace from this device: its snapshot (which holds messages) and its
+ * entry in the list. The server deleted it for good, so no copy should stay behind here.
+ */
+export function forgetWorkspace(workspaceId: string) {
+  try {
+    localStorage.removeItem(workspaceKey(workspaceId));
+  } catch {
+    // Storage disabled: nothing was cached.
+  }
+  cacheWorkspaces(cachedWorkspaces().filter((workspace) => workspace.id !== workspaceId));
+}
+
 /** Removes everything cached for the signed-in user. Called on sign-out and when the session ends. */
 export function clearCache() {
   try {

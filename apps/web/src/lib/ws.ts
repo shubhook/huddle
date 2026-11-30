@@ -1,5 +1,6 @@
 import {
   CLOSE_SESSION_ENDED,
+  CLOSE_WORKSPACE_ENDED,
   serverFrameSchema,
   type ClientFrame,
   type ServerFrame,
@@ -30,6 +31,7 @@ let sessionCheckRunning = false;
 const messageListeners = new Set<MessageListener>();
 const statusListeners = new Set<StatusListener>();
 const sessionListeners = new Set<SessionListener>();
+const workspaceClosedListeners = new Set<SessionListener>();
 
 function setStatus(next: ConnectionStatus) {
   status = next;
@@ -62,8 +64,14 @@ export function getConnectionStatus(): ConnectionStatus {
   return status;
 }
 
+/**
+ * Calls the listener with the current status straight away, then on every change.
+ * A listener added after connectSocket() would otherwise miss the "connecting" it
+ * emitted and keep showing whatever it started with.
+ */
 export function onStatusChange(listener: StatusListener): () => void {
   statusListeners.add(listener);
+  listener(status);
   return () => statusListeners.delete(listener);
 }
 
@@ -76,6 +84,15 @@ export function onMessage(listener: MessageListener): () => void {
 export function onSessionEnded(listener: SessionListener): () => void {
   sessionListeners.add(listener);
   return () => sessionListeners.delete(listener);
+}
+
+/**
+ * Fires when the server closed the socket because this guest's only workspace ended.
+ * The guest no longer exists on the server, so there is nothing to reconnect to.
+ */
+export function onWorkspaceClosed(listener: SessionListener): () => void {
+  workspaceClosedListeners.add(listener);
+  return () => workspaceClosedListeners.delete(listener);
 }
 
 function endSession() {
@@ -156,6 +173,14 @@ function openSocket() {
 
     if (event.code === CLOSE_SESSION_ENDED) {
       endSession();
+      return;
+    }
+
+    if (event.code === CLOSE_WORKSPACE_ENDED) {
+      shouldReconnect = false;
+      clearReconnectTimer();
+      setStatus("disconnected");
+      workspaceClosedListeners.forEach((listener) => listener());
       return;
     }
 

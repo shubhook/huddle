@@ -9,8 +9,9 @@ import {
 } from "@/components/app/ChannelSidebar";
 import { ChatLayout } from "@/components/app/ChatLayout";
 import { Composer, MAX_MESSAGE_LENGTH } from "@/components/app/Composer";
-import { DeleteChannelDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
+import { DeleteChannelDialog, EndWorkspaceDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
 import { EmptyChannel } from "@/components/app/EmptyChannel";
+import { endsIn } from "@/components/app/format";
 import { MessageFeed, MessageSkeleton, type FeedItem } from "@/components/app/MessageFeed";
 import { ProfileView } from "@/components/app/ProfileView";
 import { useTheme } from "@/components/app/useTheme";
@@ -26,6 +27,7 @@ import {
   createInvite,
   type CurrentUser,
   deleteChannel,
+  endWorkspace,
   getApiErrorMessage,
   getChannelDetails,
   getMessages,
@@ -73,6 +75,8 @@ interface DashboardPageProps {
   /** The signed-in user's picture changed. Null when it was removed. */
   onAvatarChange: (avatarId: string | null) => void;
   onLogout: () => void;
+  /** The workspace ended, by this user or anyone else. Leave the dashboard for the ended screen. */
+  onWorkspaceEnded: (workspaceId: string) => void;
 }
 
 /** How long to wait for the server's ack before marking a send unconfirmed. */
@@ -148,11 +152,18 @@ export function DashboardPage({
   onCreateWorkspace,
   onAvatarChange,
   onLogout,
+  onWorkspaceEnded,
 }: DashboardPageProps) {
   const [theme, setTheme] = useTheme();
   /** The workspace the state below belongs to. Lags the prop for one render on a switch. */
   const [stateWorkspaceId, setStateWorkspaceId] = useState<string | null>(null);
   const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceExpiresAt, setWorkspaceExpiresAt] = useState<string | null>(null);
+  // The socket listener lives across renders. Read the latest callback, which knows the open workspace.
+  const onWorkspaceEndedRef = useRef(onWorkspaceEnded);
+  onWorkspaceEndedRef.current = onWorkspaceEnded;
+  /** Ticks once a minute so "Ends in" stays current. */
+  const [clock, setClock] = useState(() => Date.now());
   const [memberCount, setMemberCount] = useState<number | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
@@ -169,12 +180,15 @@ export function DashboardPage({
   const [pending, setPending] = useState<PendingSend[]>([]);
   /** Ids of messages this tab sent and the server confirmed. */
   const [delivered, setDelivered] = useState<ReadonlySet<string>>(new Set());
-  const [status, setStatus] = useState<ConnectionStatus>(getConnectionStatus());
+  // The page connects as soon as it mounts, so the first paint says "Connecting", not "Offline".
+  const [status, setStatus] = useState<ConnectionStatus>(() =>
+    getConnectionStatus() === "connected" ? "connected" : "connecting",
+  );
   const [hasConnected, setHasConnected] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<"chat" | "profile">("chat");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [dialog, setDialog] = useState<"channel" | "invite" | null>(null);
+  const [dialog, setDialog] = useState<"channel" | "invite" | "end" | null>(null);
   const [dialogError, setDialogError] = useState<string>();
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   /** The channel the delete confirmation is asking about. */
@@ -454,6 +468,7 @@ export function DashboardPage({
     setExhausted(new Set());
     setActiveChannelId(snapshot?.activeChannelId ?? null);
     setWorkspaceName(snapshot?.name ?? "");
+    setWorkspaceExpiresAt(workspaces.find((workspace) => workspace.id === workspaceId)?.expiresAt ?? null);
     setMemberCount(snapshot?.memberCount ?? null);
     setView("chat");
     knownSenders.current = new Set([
@@ -466,6 +481,7 @@ export function DashboardPage({
         if (cancelled) return;
         const fresh = workspace.channels.map(({ id, name }) => ({ id, name }));
         setWorkspaceName(workspace.general.name);
+        setWorkspaceExpiresAt(workspace.general.expiresAt);
         setMemberCount(workspace.members.length);
         setChannels(fresh);
         setUnread(new Set(workspace.unreadChannelIds));
@@ -505,8 +521,16 @@ export function DashboardPage({
   }, [stateWorkspaceId, workspaceName, memberCount, channels, activeChannelId, messages, unread]);
 
   useEffect(() => {
-    connectSocket();
+    if (!workspaceExpiresAt) return;
+    const timer = setInterval(() => setClock(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [workspaceExpiresAt]);
+
+  useEffect(() => {
+    // Listen first, so the "connecting" that connectSocket() emits is not missed.
+    // StrictMode runs this twice (connect, disconnect, connect) and the order holds each time.
     const unsubscribe = onStatusChange(setStatus);
+    connectSocket();
     return () => {
       unsubscribe();
       disconnectSocket();
@@ -632,12 +656,17 @@ export function DashboardPage({
           const channelId = message.channelId;
           const deleted = channelsRef.current.find((channel) => channel.id === channelId);
           if (deleted && !deletingIds.current.has(channelId)) {
-            setNotice(`#${deleted.name} was deleted.`);
+            setNotice(`#${deleted.name} has ended.`);
           }
           deletingIds.current.delete(channelId);
           dropChannel(channelId);
           break;
         }
+
+        case "workspace_ended":
+          // Any of the user's workspaces. App decides whether this one was open.
+          onWorkspaceEndedRef.current(message.workspaceId);
+          break;
 
         case "removed_from_channel":
           setChannels((current) =>
@@ -782,7 +811,8 @@ export function DashboardPage({
         sender: message.sender,
         createdAt: message.createdAt,
         text: message.content,
-        tone: message.sender === user.username ? 1 : undefined,
+        // By id: a guest's display name can match another member's username.
+        tone: message.senderId === user.id ? 1 : undefined,
         avatarUrl:
           message.senderId === user.id
             ? myAvatarUrl
@@ -919,12 +949,23 @@ export function DashboardPage({
       return true;
     } catch (error) {
       deletingIds.current.delete(channelId);
-      setDialogError(getApiErrorMessage(error, "Could not delete channel."));
+      setDialogError(getApiErrorMessage(error, "Could not end the channel."));
       return false;
     }
   }
 
-  function openDialog(next: "channel" | "invite") {
+  async function handleEndWorkspace(): Promise<boolean> {
+    try {
+      await endWorkspace(workspaceId);
+      onWorkspaceEnded(workspaceId);
+      return true;
+    } catch (error) {
+      setDialogError(getApiErrorMessage(error, "Could not end the workspace."));
+      return false;
+    }
+  }
+
+  function openDialog(next: "channel" | "invite" | "end") {
     setDialogError(undefined);
     setDrawerOpen(false);
     setDialog(next);
@@ -956,7 +997,10 @@ export function DashboardPage({
   const canManageChannels = role === "owner" || role === "admin";
   const onInvite = role === "owner" ? () => openDialog("invite") : undefined;
   const onNewChannel = canManageChannels ? () => openDialog("channel") : undefined;
+  // Ending deletes everything for everyone, so it is the owner's call. The server checks too.
+  const onEndWorkspace = role === "owner" ? () => openDialog("end") : undefined;
   const channelName = activeChannel?.name ?? "";
+  const isGuest = user.isGuest === true;
 
   return (
     <ChatLayout
@@ -976,7 +1020,7 @@ export function DashboardPage({
             if (id !== workspaceId) onSelectWorkspace(id);
             else setView("chat");
           }}
-          onCreate={onCreateWorkspace}
+          onCreate={isGuest ? undefined : onCreateWorkspace}
           onProfile={() => {
             setDrawerOpen(false);
             setView((current) => (current === "profile" ? "chat" : "profile"));
@@ -986,6 +1030,7 @@ export function DashboardPage({
       sidebar={
         <ChannelSidebar
           workspaceName={workspaceName}
+          endsLabel={workspaceExpiresAt ? endsIn(workspaceExpiresAt, clock) : undefined}
           channels={sidebarChannels}
           activeId={view === "chat" ? activeChannel?.id : undefined}
           username={user.username}
@@ -1000,6 +1045,7 @@ export function DashboardPage({
           }}
           onInvite={onInvite}
           onNewChannel={onNewChannel}
+          onEndWorkspace={onEndWorkspace}
           onProfile={() => {
             setView("profile");
             setDrawerOpen(false);
@@ -1046,6 +1092,13 @@ export function DashboardPage({
             error={dialogError}
             onClose={() => setDialog(null)}
           />
+        ) : dialog === "end" ? (
+          <EndWorkspaceDialog
+            workspaceName={workspaceName}
+            error={dialogError}
+            onConfirm={handleEndWorkspace}
+            onClose={() => setDialog(null)}
+          />
         ) : null
       }
     >
@@ -1056,14 +1109,23 @@ export function DashboardPage({
             username={user.username}
             email={user.email}
             avatarUrl={myAvatarUrl}
-            onAvatarUpload={handleAvatarUpload}
-            onAvatarRemove={handleAvatarRemove}
+            onAvatarUpload={isGuest ? undefined : handleAvatarUpload}
+            onAvatarRemove={isGuest ? undefined : handleAvatarRemove}
             theme={theme}
             onThemeChange={setTheme}
             workspaceName={workspaceName}
             role={role}
             channelCount={channels.length}
-            onSignOut={onLogout}
+            onSignOut={() => {
+              // A guest has no password, so signing out is the last time they see this workspace.
+              if (
+                isGuest &&
+                !window.confirm("You're a guest. After signing out you can't get back into this huddle. Sign out?")
+              ) {
+                return;
+              }
+              onLogout();
+            }}
           />
         </>
       ) : (

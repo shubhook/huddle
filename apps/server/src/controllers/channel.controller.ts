@@ -4,6 +4,8 @@ import { mark_read_schema, message_schema, new_channel_schema } from "../types/r
 import { prisma } from "../db";
 import type { Prisma } from "../generated/prisma/client";
 import { ChannelAccessError } from "../services/channel-access";
+import { endChannel } from "../services/end.service";
+import { nameFields, publicName } from "../services/names";
 import { MessageRateLimitError, sendChannelMessage } from "../services/message.service";
 import { publishEvent } from "../socket/bus";
 import { sendTooMany } from "../utils/rate-limit";
@@ -116,7 +118,7 @@ export async function getChannelDetails(req: Request, res: Response) {
             workspaceId: true,
             createdAt: true,
             members: {
-                select: { user: { select: { id: true, username: true, avatarId: true } } },
+                select: { user: { select: { id: true, ...nameFields, avatarId: true, isGuest: true } } },
                 orderBy: { user: { username: "asc" } },
             },
         },
@@ -145,8 +147,9 @@ export async function getChannelDetails(req: Request, res: Response) {
             createdAt: channel.createdAt,
             members: channel.members.map(({ user }) => ({
                 id: user.id,
-                username: user.username,
+                username: publicName(user),
                 avatarId: user.avatarId,
+                isGuest: user.isGuest,
                 role: roleByUser.get(user.id) ?? "member",
             })),
         },
@@ -154,48 +157,37 @@ export async function getChannelDetails(req: Request, res: Response) {
 }
 
 /**
- * Removes the channel with its messages and memberships. Runs after channelAuth and
- * requireWorkspaceRole, so only an owner or admin of the channel's workspace gets here.
+ * Ends the channel: deletes it with its messages and memberships for good. Runs after
+ * channelAuth and requireWorkspaceRole, so only an owner or admin of the channel's
+ * workspace gets here.
  */
 export async function deleteChannel(req: Request, res: Response) {
     const channelId = req.params.id as string;
 
     try {
-        const memberIds = await prisma.$transaction(async (tx) => {
-            const members = await tx.channelMember.findMany({
-                where: { channelId },
-                select: { userId: true },
-            });
+        const ended = await endChannel(channelId);
 
-            // Messages and memberships point at the channel without a cascade, so they go first.
-            await tx.message.deleteMany({ where: { channelId } });
-            await tx.channelMember.deleteMany({ where: { channelId } });
-            await tx.channel.delete({ where: { id: channelId } });
-
-            return members.map((member) => member.userId);
-        });
-
-        // Members viewing another channel are not subscribed to this one, so tell them by user.
-        await publishEvent({ kind: "channel_deleted", channelId, userIds: memberIds });
-
-        res.status(200).json({ message: "Channel deleted" });
-    }
-    catch (e) {
-        // Two deletes racing: the second finds nothing left to delete.
-        if ((e as { code?: string }).code === "P2025") {
+        // Two ends racing: the second finds nothing left to delete.
+        if (!ended) {
             res.status(404).json({ message: "Channel not found" });
             return;
         }
 
+        // Members viewing another channel are not subscribed to this one, so tell them by user.
+        await publishEvent({ kind: "channel_deleted", channelId, userIds: ended.userIds });
+
+        res.status(200).json({ message: "Channel ended" });
+    }
+    catch (e) {
         console.error(e);
-        res.status(500).json({ message: "Failed to delete channel. Please try again." });
+        res.status(500).json({ message: "Failed to end channel. Please try again." });
     }
 }
 
 const PAGE_SIZE = 50;
 const messageCursor = z.string().min(1).max(64);
 
-const withSender = { sender: { select: { username: true, avatarId: true } } } as const;
+const withSender = { sender: { select: { ...nameFields, avatarId: true } } } as const;
 
 /**
  * One page of a channel's history, walked by (createdAt, id) so equal timestamps still
@@ -262,7 +254,11 @@ export async function getMessages(req: Request, res: Response) {
         });
 
         const hasMore = rows.length > PAGE_SIZE;
-        const batchMessage = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
+        // Guests are shown by their display name. The response keeps its old shape.
+        const batchMessage = (hasMore ? rows.slice(0, PAGE_SIZE) : rows).map(({ sender, ...message }) => ({
+            ...message,
+            sender: { username: publicName(sender), avatarId: sender.avatarId },
+        }));
 
         res.status(200).json({
             batchMessage,

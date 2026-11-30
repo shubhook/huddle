@@ -127,29 +127,29 @@ export function InviteDialog({ workspaceName, url, error, onClose }: InviteDialo
   );
 }
 
-interface DeleteChannelDialogProps {
-  channelName: string;
+interface ConfirmEndDialogProps {
   /** Resolve false to keep the dialog open, e.g. when the server refused. */
   onConfirm: () => Promise<boolean> | boolean;
   onClose: () => void;
   error?: string;
 }
 
-export function DeleteChannelDialog({
-  channelName,
+/** The shared shape of both "end" confirmations. Ending deletes for good, so the copy says so. */
+function ConfirmEndDialog({
+  titleId,
+  title,
+  body,
+  confirmLabel,
   onConfirm,
   onClose,
   error,
-}: DeleteChannelDialogProps) {
+}: ConfirmEndDialogProps & { titleId: string; title: string; body: string; confirmLabel: string }) {
   const [busy, setBusy] = useState(false);
 
   return (
-    <Modal labelledBy="delete-channel-title" onClose={onClose}>
-      <h2 id="delete-channel-title">Delete #{channelName}?</h2>
-      <p>
-        The channel and all of its messages are removed for everyone. This cannot be
-        undone.
-      </p>
+    <Modal labelledBy={titleId} onClose={onClose}>
+      <h2 id={titleId}>{title}</h2>
+      <p>{body}</p>
       {error && <p className="modal__error" role="alert">{error}</p>}
       <div className="modal__actions">
         <button type="button" className="btn btn--ghost btn--sm" onClick={onClose} autoFocus>
@@ -169,9 +169,33 @@ export function DeleteChannelDialog({
             }
           }}
         >
-          {busy ? "Deleting…" : "Delete channel"}
+          {busy ? "Ending…" : confirmLabel}
         </button>
       </div>
     </Modal>
+  );
+}
+
+export function DeleteChannelDialog({ channelName, ...props }: ConfirmEndDialogProps & { channelName: string }) {
+  return (
+    <ConfirmEndDialog
+      {...props}
+      titleId="end-channel-title"
+      title={`End #${channelName}?`}
+      body="This permanently deletes the channel and every message in it, for everyone. It cannot be undone or recovered."
+      confirmLabel="End channel"
+    />
+  );
+}
+
+export function EndWorkspaceDialog({ workspaceName, ...props }: ConfirmEndDialogProps & { workspaceName: string }) {
+  return (
+    <ConfirmEndDialog
+      {...props}
+      titleId="end-workspace-title"
+      title={`End ${workspaceName}?`}
+      body="This permanently deletes the workspace, every channel and every message for everyone, and signs out its guests. It cannot be undone or recovered, including by you."
+      confirmLabel="End workspace"
+    />
   );
 }

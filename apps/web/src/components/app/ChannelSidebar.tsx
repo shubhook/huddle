@@ -16,6 +16,8 @@ export type Presence = "online" | "connecting" | "offline";
 
 interface ChannelSidebarProps {
   workspaceName: string;
+  /** "Ends in 3 h" under the name, for a workspace with an expiry. */
+  endsLabel?: string;
   channels: SidebarChannel[];
   activeId?: string;
   username: string;
@@ -30,11 +32,14 @@ interface ChannelSidebarProps {
   onInvite?: () => void;
   /** Omit to hide the new channel buttons. */
   onNewChannel?: () => void;
+  /** Owners only. Omit to hide the end workspace button. */
+  onEndWorkspace?: () => void;
   onProfile?: () => void;
 }
 
 export function ChannelSidebar({
   workspaceName,
+  endsLabel,
   channels,
   activeId,
   username,
@@ -45,6 +50,7 @@ export function ChannelSidebar({
   onSelect,
   onInvite,
   onNewChannel,
+  onEndWorkspace,
   onProfile,
 }: ChannelSidebarProps) {
   const [filter, setFilter] = useState("");
@@ -70,7 +76,10 @@ export function ChannelSidebar({
   return (
     <aside className="side">
       <div className="side__head">
-        <h2 className="side__ws">{workspaceName}</h2>
+        <div className="side__title">
+          <h2 className="side__ws">{workspaceName}</h2>
+          {endsLabel && <span className="side__ends">{endsLabel}</span>}
+        </div>
         {onInvite && (
           <button
             type="button"
@@ -80,6 +89,17 @@ export function ChannelSidebar({
             onClick={onInvite}
           >
             <Icon name="userPlus" />
+          </button>
+        )}
+        {onEndWorkspace && (
+          <button
+            type="button"
+            className="icon-btn"
+            title="End workspace"
+            aria-label="End workspace"
+            onClick={onEndWorkspace}
+          >
+            <Icon name="trash" />
           </button>
         )}
       </div>

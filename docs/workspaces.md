@@ -2,6 +2,8 @@
 
 A workspace is the tenant. Channels and invites live under it. You cannot open a channel until you are a `WorkspaceMember`.
 
+Workspaces and channels are temporary: they end for good when the owner ends them or the workspace expires. See [temporary workspaces](./temporary.md).
+
 ## Membership
 
 Creating a workspace (`POST /workspaces`) does three things in one transaction:
@@ -17,16 +19,17 @@ Roles:
 | Action | Who |
 | --- | --- |
 | Create, list, revoke invites | Owner |
-| Create channels | Any member |
+| End the workspace | Owner |
+| Create and end channels | Owner or admin |
 | Read workspace, list channels, send messages | Any member of that workspace / channel |
 
 Middleware: `apps/server/src/middleware/workspace.middleware.ts`, `channel.middleware.ts`. Access checks for sends live in `apps/server/src/services/channel-access.ts` and are shared by REST and the socket.
 
 ## Invites
 
-`POST /workspaces/:id/invite` mints a UUID token that lasts 7 days. At most 25 active invites per workspace.
+`POST /workspaces/:id/invite` mints a UUID token that lasts 7 days, or until the workspace expires if that is sooner. At most 25 active invites per workspace.
 
-The web UI shows `origin/#/join/<token>`. After sign-in, `POST /workspaces/join/:token` consumes it. The token itself is not deleted on join, so the same link works for any number of people until it expires or an owner revokes it.
+The web UI shows `origin/#/join/<token>`. Signed-in users join with `POST /workspaces/join/:token`. Signed-out visitors can join as a guest with only a display name (`POST /invites/:token/guest`). The token itself is not deleted on join, so the same link works for any number of people until it expires or an owner revokes it.
 
 Listing invites (`GET /workspaces/:id/invites`) returns ids and expiry, not the token. The token is a credential.
 
@@ -52,4 +55,4 @@ Writes go through `sendChannelMessage`. REST `POST /channel/:id/messages` (singu
 
 ## URLs in the SPA
 
-`#/app/<workspaceId>` is the selected workspace. A refresh keeps it. If the id is missing or not yours, the app falls back to your first workspace, or to `#/workspace/create` if you have none.
+`#/app/<workspaceId>` is the selected workspace. A refresh keeps it. If the id is missing, the app falls back to your first workspace, or to `#/workspace/create` if you have none. If the id is not one of yours, it shows the ended screen (`#/ended`).

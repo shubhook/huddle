@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
-import { new_workspace_schema } from "../types/request.schema";
+import { expiryFor, new_workspace_schema } from "../types/request.schema";
 import { prisma } from "../db";
 import crypto from "crypto";
 import { publishEvent } from "../socket/bus";
+import { endWorkspace } from "../services/end.service";
+import { findUsableInvite, GONE_BODY, inviteExpiry, isExpired } from "../services/invite.service";
 
 class WorkspaceNotFoundError extends Error {
     constructor(workspaceId: string) {
@@ -25,7 +27,10 @@ export async function createWorkspace(req: Request, res: Response) {
 
         const workspace = await prisma.$transaction(async (tx) => {
             const createdWorkspace = await tx.workspace.create({
-                data: { name: parsedBody.data.name }
+                data: {
+                    name: parsedBody.data.name,
+                    expiresAt: expiryFor(parsedBody.data.expiresIn),
+                }
             });
 
             await tx.workspaceMember.create({
@@ -58,7 +63,8 @@ export async function createWorkspace(req: Request, res: Response) {
 
         res.status(201).json({
             message: `Workspace "${parsedBody.data.name}" created successfully`,
-            workspaceId: workspace.id
+            workspaceId: workspace.id,
+            expiresAt: workspace.expiresAt,
         })
         
     }
@@ -76,13 +82,14 @@ export async function listWorkspaces(req: Request, res: Response) {
         const memberships = await prisma.workspaceMember.findMany({
             where: { userId: req.userId },
             orderBy: { joinedAt: "asc" },
-            include: { workspace: { select: { id: true, name: true } } }
+            include: { workspace: { select: { id: true, name: true, expiresAt: true } } }
         });
 
         res.status(200).json({
             workspaces: memberships.map((membership) => ({
                 id: membership.workspace.id,
                 name: membership.workspace.name,
+                expiresAt: membership.workspace.expiresAt,
                 role: membership.role
             }))
         });
@@ -151,6 +158,12 @@ export async function createInvites(req: Request, res: Response) {
     }
 
     try {
+        const workspace = await prisma.workspace.findUnique({ where: { id: workspaceId }, select: { expiresAt: true } });
+        if (!workspace || isExpired(workspace.expiresAt)) {
+            res.status(404).json(GONE_BODY);
+            return;
+        }
+
         // Every invite is a key to the workspace until it expires, so keep the pile small.
         const active = await prisma.workspaceInvites.count({
             where: { workspaceId, expiresAt: { gt: new Date() } }
@@ -169,14 +182,16 @@ export async function createInvites(req: Request, res: Response) {
                 workspaceId: workspaceId,
                 token: hash,
                 createdId: req.userId,
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // expires in 7 days
+                // Seven days, or less if the workspace ends sooner.
+                expiresAt: inviteExpiry(workspace.expiresAt),
             }
         });
 
         res.status(201).json({
             message: "Invite created",
             inviteId: response.id,
-            token: response.token
+            token: response.token,
+            expiresAt: response.expiresAt,
         });
     }
     catch(e) {
@@ -192,25 +207,12 @@ export async function joinWorkspace(req: Request, res: Response) {
     const token: string = req.params.token as string;
     const userId: string = req.userId;
 
-    if(token == undefined ){
-        res.status(404).json({ message: `Missing token` });
-        return;
-    }
-
     try {
-        const response = await prisma.workspaceInvites.findUnique({
-            where: {
-                token: token,
-            }
-        });
+        // Unknown, revoked, expired, or its workspace ended: one answer for all of them.
+        const response = await findUsableInvite(token);
 
         if(!response) {
-            res.status(404).json({ message: `Invite not found` });
-            return;
-        }
-
-        if(response.expiresAt && response.expiresAt.getTime() < Date.now()) {
-            res.status(410).json({ message: `Invite has expired` });
+            res.status(404).json(GONE_BODY);
             return;
         }
 
@@ -261,6 +263,12 @@ export async function joinWorkspace(req: Request, res: Response) {
         // Two joins racing past the "already a member" check hit the unique index.
         if ((e as { code?: string }).code === "P2002") {
             res.status(409).json({ message: `User already exists in this workspace` });
+            return;
+        }
+
+        // The workspace was ended while this join waited on its row lock.
+        if ((e as { code?: string }).code === "P2003") {
+            res.status(404).json(GONE_BODY);
             return;
         }
 
@@ -337,5 +345,29 @@ export async function getWorkspaceDetails(req: Request, res: Response) {
         }
         console.error(e);
         res.status(500).json({ message: "Failed to get workspace details. Please try again." });
+    }
+}
+
+/**
+ * Ends the workspace for everyone: deletes it with every channel, message, membership and
+ * invite. Runs after workspaceAuth and the owner check.
+ */
+export async function endWorkspaceHandler(req: Request, res: Response) {
+    const workspaceId = req.params.id as string;
+
+    try {
+        const ended = await endWorkspace(workspaceId, "ended");
+
+        // Another end (or the sweep) got there first.
+        if (!ended) {
+            res.status(404).json({ status: "gone" });
+            return;
+        }
+
+        res.status(204).end();
+    }
+    catch (e) {
+        console.error(e);
+        res.status(500).json({ message: "Failed to end workspace. Please try again." });
     }
 }
