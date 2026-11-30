@@ -9,7 +9,8 @@
     "dev:web": "cd apps/web && bun run src/index.ts",
     "dev": "bun run dev:server & bun run dev:web",
     "db:generate": "cd apps/server && bunx prisma generate",
-    "db:migrate": "cd apps/server && bunx prisma migrate deploy"
+    "db:migrate": "cd apps/server && bunx prisma migrate deploy",
+    "typecheck": "tsc --noEmit -p packages/protocol && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web"
   },
   "keywords": [],
   "author": "",
@@ -24,5 +25,8 @@
     "@types/cors": "^2.8.19",
     "axios": "^1.18.1",
     "cors": "^2.8.6"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
   }
 }
