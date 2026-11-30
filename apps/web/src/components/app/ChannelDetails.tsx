@@ -84,8 +84,11 @@ export function ChannelDetails({
                     {member.username}
                     {isMe && <span className="member__you">you</span>}
                   </span>
-                  {ROLE_LABEL[member.role] && (
+                  {ROLE_LABEL[member.role] ? (
                     <span className="member__role">{ROLE_LABEL[member.role]}</span>
+                  ) : (
+                    // A guest can pick a name that looks like a member's username, so mark them.
+                    member.isGuest && <span className="member__role">Guest</span>
                   )}
                 </li>
               );

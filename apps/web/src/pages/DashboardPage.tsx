@@ -811,7 +811,8 @@ export function DashboardPage({
         sender: message.sender,
         createdAt: message.createdAt,
         text: message.content,
-        tone: message.sender === user.username ? 1 : undefined,
+        // By id: a guest's display name can match another member's username.
+        tone: message.senderId === user.id ? 1 : undefined,
         avatarUrl:
           message.senderId === user.id
             ? myAvatarUrl
@@ -999,6 +1000,7 @@ export function DashboardPage({
   // Ending deletes everything for everyone, so it is the owner's call. The server checks too.
   const onEndWorkspace = role === "owner" ? () => openDialog("end") : undefined;
   const channelName = activeChannel?.name ?? "";
+  const isGuest = user.isGuest === true;
 
   return (
     <ChatLayout
@@ -1018,7 +1020,7 @@ export function DashboardPage({
             if (id !== workspaceId) onSelectWorkspace(id);
             else setView("chat");
           }}
-          onCreate={onCreateWorkspace}
+          onCreate={isGuest ? undefined : onCreateWorkspace}
           onProfile={() => {
             setDrawerOpen(false);
             setView((current) => (current === "profile" ? "chat" : "profile"));
@@ -1107,14 +1109,23 @@ export function DashboardPage({
             username={user.username}
             email={user.email}
             avatarUrl={myAvatarUrl}
-            onAvatarUpload={handleAvatarUpload}
-            onAvatarRemove={handleAvatarRemove}
+            onAvatarUpload={isGuest ? undefined : handleAvatarUpload}
+            onAvatarRemove={isGuest ? undefined : handleAvatarRemove}
             theme={theme}
             onThemeChange={setTheme}
             workspaceName={workspaceName}
             role={role}
             channelCount={channels.length}
-            onSignOut={onLogout}
+            onSignOut={() => {
+              // A guest has no password, so signing out is the last time they see this workspace.
+              if (
+                isGuest &&
+                !window.confirm("You're a guest. After signing out you can't get back into this huddle. Sign out?")
+              ) {
+                return;
+              }
+              onLogout();
+            }}
           />
         </>
       ) : (

@@ -33,15 +33,17 @@ export function WorkspaceRail({
           {initials(workspace.name)}
         </button>
       ))}
-      <button
-        type="button"
-        className="rail__ws rail__ws--add"
-        title="Create a workspace"
-        aria-label="Create a workspace"
-        onClick={onCreate}
-      >
-        <Icon name="plus" />
-      </button>
+      {onCreate && (
+        <button
+          type="button"
+          className="rail__ws rail__ws--add"
+          title="Create a workspace"
+          aria-label="Create a workspace"
+          onClick={onCreate}
+        >
+          <Icon name="plus" />
+        </button>
+      )}
       <div className="rail__spacer" />
       <button
         type="button"
