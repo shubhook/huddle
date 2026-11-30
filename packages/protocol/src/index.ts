@@ -121,3 +121,34 @@ export const CLOSE_SESSION_ENDED = 4401;
 
 /** Close code for "the one workspace this guest belonged to has ended". Do not reconnect. */
 export const CLOSE_WORKSPACE_ENDED = 4410;
+
+export const MAX_DISPLAY_NAME_LENGTH = 32;
+
+/**
+ * Tidies a name a guest typed: NFC, no control or invisible format characters (zero-width
+ * spaces, direction overrides), whitespace runs collapsed to one space, trimmed. Without
+ * this, "Sam" and "Sam​" would look identical and both pass the uniqueness check.
+ */
+export function cleanDisplayName(raw: string): string {
+    return raw
+        .normalize("NFC")
+        .replace(/[\p{Cc}\p{Cf}]/gu, "")
+        .replace(/\s+/gu, " ")
+        .trim();
+}
+
+/** What two names are compared on. "Sam" and "sam" are the same name. */
+export function displayNameKey(name: string): string {
+    return cleanDisplayName(name).toLowerCase();
+}
+
+/** A guest's display name, cleaned. Length counts characters as people see them, not UTF-16 units. */
+export const guestDisplayName = z
+    .string()
+    .max(512, "name is too long")
+    .transform(cleanDisplayName)
+    .refine((name) => [...name].length >= 1, "name is required")
+    .refine(
+        (name) => [...name].length <= MAX_DISPLAY_NAME_LENGTH,
+        `name must be at most ${MAX_DISPLAY_NAME_LENGTH} characters`,
+    );

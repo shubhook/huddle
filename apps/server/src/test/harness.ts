@@ -113,23 +113,14 @@ export async function call<T = Record<string, unknown>>(
     };
 }
 
-/**
- * Deletes what the tests made. Workspaces go child tables first, so this works with
- * or without the cascade migration.
- */
+/** Deletes what the tests made. The cascades take everything under each workspace. */
 export async function cleanup() {
     const workspaceIds = [...created.workspaces];
     if (workspaceIds.length > 0) {
-        const channels = await prisma.channel.findMany({ where: { workspaceId: { in: workspaceIds } }, select: { id: true } });
-        const channelIds = channels.map((channel) => channel.id);
-        await prisma.channelMember.deleteMany({ where: { channelId: { in: channelIds } } });
-        await prisma.message.deleteMany({ where: { channelId: { in: channelIds } } });
-        await prisma.channel.deleteMany({ where: { id: { in: channelIds } } });
-        await prisma.workspaceInvites.deleteMany({ where: { workspaceId: { in: workspaceIds } } });
-        await prisma.directMessage.deleteMany({ where: { workspaceId: { in: workspaceIds } } });
-        await prisma.workspaceMember.deleteMany({ where: { workspaceId: { in: workspaceIds } } });
         await prisma.workspace.deleteMany({ where: { id: { in: workspaceIds } } });
     }
+    // Guests whose workspace was just deleted above.
+    await prisma.user.deleteMany({ where: { isGuest: true, guestWorkspaceId: null } });
     const userIds = [...created.users];
     if (userIds.length > 0) {
         await prisma.channelMember.deleteMany({ where: { userId: { in: userIds } } });
@@ -139,6 +130,13 @@ export async function cleanup() {
     }
     created.users.clear();
     created.workspaces.clear();
+}
+
+/** The name=value part of a Set-Cookie header, ready to send back as a Cookie header. */
+export function cookieFrom(setCookie: string | null): string {
+    const pair = setCookie?.split(";")[0];
+    if (!pair) throw new Error("response set no cookie");
+    return pair;
 }
 
 const { serverFrameSchema } = await import("@huddle/protocol");

@@ -10,6 +10,8 @@ export interface EndedWorkspace {
     /** Everyone who was a member, for the realtime event. */
     userIds: string[];
     channelIds: string[];
+    /** Guests deleted with the workspace. Their sockets are closed. */
+    guestUserIds: string[];
 }
 
 export interface EndedChannel {
@@ -35,7 +37,7 @@ export async function endWorkspace(workspaceId: string, reason: EndReason): Prom
 
     // After the commit, so no client is told before the rows are really gone.
     if (ended) {
-        await publishEvent({ kind: "workspace_ended", ...ended, guestUserIds: [] });
+        await publishEvent({ kind: "workspace_ended", ...ended });
     }
     return ended;
 }
@@ -49,14 +51,29 @@ async function deleteWorkspace(workspaceId: string, reason: EndReason): Promise<
 
             const members = await tx.workspaceMember.findMany({ where: { workspaceId }, select: { userId: true } });
             const channels = await tx.channel.findMany({ where: { workspaceId }, select: { id: true } });
+            const guests = await tx.user.findMany({
+                where: { guestWorkspaceId: workspaceId, isGuest: true },
+                select: { id: true },
+            });
+            const guestUserIds = guests.map((guest) => guest.id);
 
+            // Cascades to channels, messages, memberships, invites and DMs. Guests' rows
+            // point back here with SET NULL, so they survive this statement.
             await tx.workspace.delete({ where: { id: workspaceId } });
+
+            // Then the guests, with their sessions and pictures (both cascade from User).
+            // Their messages and memberships went with the workspace, so nothing blocks this.
+            // If something did, the whole end rolls back and nothing is deleted.
+            if (guestUserIds.length > 0) {
+                await tx.user.deleteMany({ where: { id: { in: guestUserIds }, isGuest: true } });
+            }
 
             return {
                 workspaceId,
                 reason,
                 userIds: members.map((member) => member.userId),
                 channelIds: channels.map((channel) => channel.id),
+                guestUserIds,
             };
         },
         { timeout: END_TIMEOUT_MS },

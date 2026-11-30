@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express"
 import { AUTH_COOKIE } from "./cookies";
 import { isTokenError, verifyToken, type VerifiedToken } from "./token";
 import { findActiveSession } from "../services/session.service";
+import { prisma } from "../db";
 
 export type { tokenPayload } from "./token";
 
@@ -45,5 +46,23 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         res.status(503).json({
             message: "Could not verify your session. Try again."
         });
+    }
+}
+
+/**
+ * Use after requireAuth. Guests belong to one workspace and have no account, so they
+ * cannot create workspaces, join others, or upload a picture.
+ */
+export async function rejectGuests(req: Request, res: Response, next: NextFunction) {
+    try {
+        const user = await prisma.user.findUnique({ where: { id: req.userId }, select: { isGuest: true } });
+        if (user?.isGuest) {
+            res.status(403).json({ code: "guest", message: "Guests can't do that. Create an account first." });
+            return;
+        }
+        next();
+    } catch (err) {
+        console.error(err);
+        res.status(503).json({ message: "Could not verify your account. Try again." });
     }
 }

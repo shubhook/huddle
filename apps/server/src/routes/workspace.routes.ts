@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/async-handler";
-import { requireAuth } from "../utils/auth";
+import { rejectGuests, requireAuth } from "../utils/auth";
 import { requireWorkspaceRole, workspaceAuth } from "../middleware/workspace.middleware";
 import { byIp, byUser, HOUR, rateLimit } from "../utils/rate-limit";
 import { createWorkspace, createInvites, endWorkspaceHandler, joinWorkspace, getWorkspaceDetails, listInvites, listWorkspaces, revokeInvite } from "../controllers/workspace.controller";
@@ -8,7 +8,7 @@ import { createWorkspace, createInvites, endWorkspaceHandler, joinWorkspace, get
 export const  workspaceRouter = Router();
 
 workspaceRouter.get('/workspaces', requireAuth, asyncHandler(listWorkspaces));
-workspaceRouter.post('/workspaces', requireAuth, asyncHandler(createWorkspace));
+workspaceRouter.post('/workspaces', requireAuth, rejectGuests, asyncHandler(createWorkspace));
 
 // An invite lets someone into the workspace, so only owners hand them out or take them back.
 const owners = requireWorkspaceRole("owner");
@@ -27,6 +27,7 @@ workspaceRouter.delete('/workspaces/:id/invites/:inviteId', requireAuth, workspa
 workspaceRouter.post(
     '/workspaces/join/:token',
     requireAuth,
+    rejectGuests,
     rateLimit(
         { name: "join-user", windowMs: HOUR, max: 20, key: byUser },
         { name: "join-ip", windowMs: HOUR, max: 60, key: byIp },

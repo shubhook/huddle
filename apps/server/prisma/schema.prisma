@@ -15,7 +15,8 @@ datasource db {
 model User {
   id                     String          @id @default(cuid())
   username               String          @unique
-  email                  String          @unique
+  /// Null only for guests, who join with a display name and no account.
+  email                  String?         @unique
   hashedPassword         String?
   /// GitHub's numeric user id. Sign-in with GitHub matches on this, never on email alone.
   githubId               String?         @unique
@@ -23,6 +24,17 @@ model User {
   avatarId               String?
   createdAt              DateTime        @default(now())
 
+  /// A guest joined one workspace by link, with no email or password. Ending that workspace deletes them.
+  isGuest                Boolean         @default(false)
+  /// The workspace a guest belongs to. SET NULL only so a guest can never block a workspace delete;
+  /// the end path deletes the guest itself, and the sweep removes any left with NULL.
+  guestWorkspaceId       String?
+  /// The name a guest typed. Shown in place of the generated username.
+  displayName            String?
+  /// Lowercased display name, so two guests in one workspace cannot pick the same name.
+  guestNameKey           String?
+
+  guestWorkspace         Workspace?      @relation("WorkspaceGuests", fields: [guestWorkspaceId], references: [id], onDelete: SetNull)
   workspaces             WorkspaceMember[]
   channels               ChannelMember[]
   messages               Message[]
@@ -30,6 +42,9 @@ model User {
   receivedDirectMessages DirectMessage[] @relation("ReceivedDMs")
   sessions               Session[]
   avatar                 UserAvatar?
+
+  // NULLs are distinct in Postgres, so registered users (both columns NULL) never collide.
+  @@unique([guestWorkspaceId, guestNameKey])
 }
 
 /// The picture bytes live apart from User so that loading a user never drags them along.
@@ -69,6 +84,7 @@ model Workspace {
   channels      Channel[]
   directMessages DirectMessage[]
   invites       WorkspaceInvites[]
+  guests        User[]            @relation("WorkspaceGuests")
 
   // The sweep asks for the workspaces whose expiry has passed.
   @@index([expiresAt])

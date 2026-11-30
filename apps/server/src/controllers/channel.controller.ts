@@ -5,6 +5,7 @@ import { prisma } from "../db";
 import type { Prisma } from "../generated/prisma/client";
 import { ChannelAccessError } from "../services/channel-access";
 import { endChannel } from "../services/end.service";
+import { nameFields, publicName } from "../services/names";
 import { MessageRateLimitError, sendChannelMessage } from "../services/message.service";
 import { publishEvent } from "../socket/bus";
 import { sendTooMany } from "../utils/rate-limit";
@@ -117,7 +118,7 @@ export async function getChannelDetails(req: Request, res: Response) {
             workspaceId: true,
             createdAt: true,
             members: {
-                select: { user: { select: { id: true, username: true, avatarId: true } } },
+                select: { user: { select: { id: true, ...nameFields, avatarId: true, isGuest: true } } },
                 orderBy: { user: { username: "asc" } },
             },
         },
@@ -146,8 +147,9 @@ export async function getChannelDetails(req: Request, res: Response) {
             createdAt: channel.createdAt,
             members: channel.members.map(({ user }) => ({
                 id: user.id,
-                username: user.username,
+                username: publicName(user),
                 avatarId: user.avatarId,
+                isGuest: user.isGuest,
                 role: roleByUser.get(user.id) ?? "member",
             })),
         },
@@ -185,7 +187,7 @@ export async function deleteChannel(req: Request, res: Response) {
 const PAGE_SIZE = 50;
 const messageCursor = z.string().min(1).max(64);
 
-const withSender = { sender: { select: { username: true, avatarId: true } } } as const;
+const withSender = { sender: { select: { ...nameFields, avatarId: true } } } as const;
 
 /**
  * One page of a channel's history, walked by (createdAt, id) so equal timestamps still
@@ -252,7 +254,11 @@ export async function getMessages(req: Request, res: Response) {
         });
 
         const hasMore = rows.length > PAGE_SIZE;
-        const batchMessage = hasMore ? rows.slice(0, PAGE_SIZE) : rows;
+        // Guests are shown by their display name. The response keeps its old shape.
+        const batchMessage = (hasMore ? rows.slice(0, PAGE_SIZE) : rows).map(({ sender, ...message }) => ({
+            ...message,
+            sender: { username: publicName(sender), avatarId: sender.avatarId },
+        }));
 
         res.status(200).json({
             batchMessage,

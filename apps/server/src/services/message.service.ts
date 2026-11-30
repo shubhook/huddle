@@ -3,6 +3,7 @@ import { prisma } from "../db";
 import { publishEvent } from "../socket/bus";
 import { consumeLimit, type LimitWindow } from "../utils/rate-limit";
 import { assertChannelAccess, ChannelAccessError } from "./channel-access";
+import { nameFields, publicName } from "./names";
 
 export interface ChannelMessageEvent {
     id: string;
@@ -29,7 +30,7 @@ export class MessageRateLimitError extends Error {
     }
 }
 
-const withSender = { sender: { select: { username: true, avatarId: true } } } as const;
+const withSender = { sender: { select: { ...nameFields, avatarId: true } } } as const;
 
 type SavedMessage = Awaited<ReturnType<typeof findByClientMessageId>>;
 
@@ -45,7 +46,7 @@ function toEvent(saved: NonNullable<SavedMessage>): ChannelMessageEvent {
         id: saved.id,
         channelId: saved.channelId,
         senderId: saved.senderId,
-        senderUsername: saved.sender.username,
+        senderUsername: publicName(saved.sender),
         senderAvatarId: saved.sender.avatarId,
         content: saved.content,
         clientMessageId: saved.clientMessageId,
