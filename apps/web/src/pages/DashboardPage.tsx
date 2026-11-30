@@ -9,7 +9,7 @@ import {
 } from "@/components/app/ChannelSidebar";
 import { ChatLayout } from "@/components/app/ChatLayout";
 import { Composer, MAX_MESSAGE_LENGTH } from "@/components/app/Composer";
-import { DeleteChannelDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
+import { DeleteChannelDialog, EndWorkspaceDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
 import { EmptyChannel } from "@/components/app/EmptyChannel";
 import { endsIn } from "@/components/app/format";
 import { MessageFeed, MessageSkeleton, type FeedItem } from "@/components/app/MessageFeed";
@@ -27,6 +27,7 @@ import {
   createInvite,
   type CurrentUser,
   deleteChannel,
+  endWorkspace,
   getApiErrorMessage,
   getChannelDetails,
   getMessages,
@@ -74,6 +75,8 @@ interface DashboardPageProps {
   /** The signed-in user's picture changed. Null when it was removed. */
   onAvatarChange: (avatarId: string | null) => void;
   onLogout: () => void;
+  /** The workspace ended, by this user or anyone else. Leave the dashboard for the ended screen. */
+  onWorkspaceEnded: (workspaceId: string) => void;
 }
 
 /** How long to wait for the server's ack before marking a send unconfirmed. */
@@ -149,6 +152,7 @@ export function DashboardPage({
   onCreateWorkspace,
   onAvatarChange,
   onLogout,
+  onWorkspaceEnded,
 }: DashboardPageProps) {
   const [theme, setTheme] = useTheme();
   /** The workspace the state below belongs to. Lags the prop for one render on a switch. */
@@ -181,7 +185,7 @@ export function DashboardPage({
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<"chat" | "profile">("chat");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [dialog, setDialog] = useState<"channel" | "invite" | null>(null);
+  const [dialog, setDialog] = useState<"channel" | "invite" | "end" | null>(null);
   const [dialogError, setDialogError] = useState<string>();
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   /** The channel the delete confirmation is asking about. */
@@ -649,7 +653,7 @@ export function DashboardPage({
           const channelId = message.channelId;
           const deleted = channelsRef.current.find((channel) => channel.id === channelId);
           if (deleted && !deletingIds.current.has(channelId)) {
-            setNotice(`#${deleted.name} was deleted.`);
+            setNotice(`#${deleted.name} has ended.`);
           }
           deletingIds.current.delete(channelId);
           dropChannel(channelId);
@@ -936,12 +940,23 @@ export function DashboardPage({
       return true;
     } catch (error) {
       deletingIds.current.delete(channelId);
-      setDialogError(getApiErrorMessage(error, "Could not delete channel."));
+      setDialogError(getApiErrorMessage(error, "Could not end the channel."));
       return false;
     }
   }
 
-  function openDialog(next: "channel" | "invite") {
+  async function handleEndWorkspace(): Promise<boolean> {
+    try {
+      await endWorkspace(workspaceId);
+      onWorkspaceEnded(workspaceId);
+      return true;
+    } catch (error) {
+      setDialogError(getApiErrorMessage(error, "Could not end the workspace."));
+      return false;
+    }
+  }
+
+  function openDialog(next: "channel" | "invite" | "end") {
     setDialogError(undefined);
     setDrawerOpen(false);
     setDialog(next);
@@ -973,6 +988,8 @@ export function DashboardPage({
   const canManageChannels = role === "owner" || role === "admin";
   const onInvite = role === "owner" ? () => openDialog("invite") : undefined;
   const onNewChannel = canManageChannels ? () => openDialog("channel") : undefined;
+  // Ending deletes everything for everyone, so it is the owner's call. The server checks too.
+  const onEndWorkspace = role === "owner" ? () => openDialog("end") : undefined;
   const channelName = activeChannel?.name ?? "";
 
   return (
@@ -1018,6 +1035,7 @@ export function DashboardPage({
           }}
           onInvite={onInvite}
           onNewChannel={onNewChannel}
+          onEndWorkspace={onEndWorkspace}
           onProfile={() => {
             setView("profile");
             setDrawerOpen(false);
@@ -1062,6 +1080,13 @@ export function DashboardPage({
             workspaceName={workspaceName}
             url={inviteUrl}
             error={dialogError}
+            onClose={() => setDialog(null)}
+          />
+        ) : dialog === "end" ? (
+          <EndWorkspaceDialog
+            workspaceName={workspaceName}
+            error={dialogError}
+            onConfirm={handleEndWorkspace}
             onClose={() => setDialog(null)}
           />
         ) : null

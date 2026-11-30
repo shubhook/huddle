@@ -98,7 +98,7 @@ export function ChannelDetails({
         <div className="details__foot">
           <button type="button" className="danger-btn" onClick={onDelete}>
             <Icon name="trash" />
-            Delete channel
+            End channel
           </button>
         </div>
       )}

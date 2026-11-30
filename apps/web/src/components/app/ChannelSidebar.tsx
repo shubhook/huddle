@@ -32,6 +32,8 @@ interface ChannelSidebarProps {
   onInvite?: () => void;
   /** Omit to hide the new channel buttons. */
   onNewChannel?: () => void;
+  /** Owners only. Omit to hide the end workspace button. */
+  onEndWorkspace?: () => void;
   onProfile?: () => void;
 }
 
@@ -48,6 +50,7 @@ export function ChannelSidebar({
   onSelect,
   onInvite,
   onNewChannel,
+  onEndWorkspace,
   onProfile,
 }: ChannelSidebarProps) {
   const [filter, setFilter] = useState("");
@@ -86,6 +89,17 @@ export function ChannelSidebar({
             onClick={onInvite}
           >
             <Icon name="userPlus" />
+          </button>
+        )}
+        {onEndWorkspace && (
+          <button
+            type="button"
+            className="icon-btn"
+            title="End workspace"
+            aria-label="End workspace"
+            onClick={onEndWorkspace}
+          >
+            <Icon name="trash" />
           </button>
         )}
       </div>

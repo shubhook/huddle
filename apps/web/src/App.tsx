@@ -33,6 +33,7 @@ import {
   cacheUser,
   cacheWorkspaces,
   clearCache,
+  forgetWorkspace,
 } from "./lib/cache";
 import { onSessionEnded } from "./lib/ws";
 
@@ -253,6 +254,11 @@ export function App() {
         workspaceId={workspaceId}
         onSelectWorkspace={(id) => navigateTo("/app", { workspaceId: id })}
         onCreateWorkspace={() => navigateTo("/workspace/create")}
+        onWorkspaceEnded={(endedId) => {
+          forgetWorkspace(endedId);
+          setWorkspaces((current) => current.filter((workspace) => workspace.id !== endedId));
+          navigateTo("/app", { replace: true });
+        }}
         onAvatarChange={(avatarId) =>
           setCurrentUser((current) => (current ? { ...current, avatarId } : current))
         }

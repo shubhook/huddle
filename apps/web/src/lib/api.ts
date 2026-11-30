@@ -153,7 +153,12 @@ export async function getChannelDetails(channelId: string): Promise<ChannelDetai
     return res.data.data;
 }
 
-/** Owners and admins only. Members get a channel_deleted frame over the socket. */
+/** Owner only. Deletes the workspace and everything in it for good. Members get workspace_ended. */
+export async function endWorkspace(workspaceId: string): Promise<void> {
+    await axios.delete(`${API_URL}/workspaces/${workspaceId}`, { withCredentials: true });
+}
+
+/** Ends the channel for good. Owners and admins only. Members get a channel_deleted frame over the socket. */
 export async function deleteChannel(channelId: string): Promise<void> {
     await axios.delete(`${API_URL}/channels/${channelId}`, { withCredentials: true });
 }
