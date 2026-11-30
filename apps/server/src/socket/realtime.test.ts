@@ -154,8 +154,13 @@ beforeAll(async () => {
 afterAll(async () => {
     for (const client of clients) client.close();
     if (server) {
+        // Under Bun, upgraded sockets still count as open connections and close() waits on them forever.
+        server.closeAllConnections();
         await new Promise<void>((resolve, reject) => {
-            server!.close((err) => (err ? reject(err) : resolve()));
+            // Bun's closeAllConnections() can stop the server too. Already stopped is the goal.
+            server!.close((err) =>
+                err && (err as NodeJS.ErrnoException).code !== "ERR_SERVER_NOT_RUNNING" ? reject(err) : resolve(),
+            );
         });
     }
 
