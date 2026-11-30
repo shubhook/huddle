@@ -91,4 +91,6 @@ export const env = {
     wsHeartbeatMs: Number(process.env.WS_HEARTBEAT_MS) || 30_000,
     /** How often subscribed users are re-checked against channel membership. */
     wsMembershipRecheckMs: Number(process.env.WS_MEMBERSHIP_RECHECK_MS) || 60_000,
+    /** How often expired workspaces are ended. Chat can run this long past an expiry. */
+    workspaceSweepMs: Number(process.env.WORKSPACE_SWEEP_INTERVAL_MS) || 60_000,
 };
