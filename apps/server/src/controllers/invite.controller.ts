@@ -20,6 +20,9 @@ export async function previewInvite(req: Request, res: Response) {
         }
 
         res.status(200).json({
+            // Anyone with the link can join and learn the id anyway. The client uses it to
+            // send an existing member straight in instead of asking them to join again.
+            workspaceId: invite.workspace.id,
             workspaceName: invite.workspace.name,
             channelName: null,
             expiresAt: invite.workspace.expiresAt,

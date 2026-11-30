@@ -42,12 +42,13 @@ async function useLink(token: string, joiner: TestUser) {
 
 test("a live invite previews the workspace name without an account", async () => {
     const owner = await makeUser();
-    const { token } = await workspaceWithInvite(owner, "24h");
+    const { token, workspaceId } = await workspaceWithInvite(owner, "24h");
 
     const res = await fetch(`${server.baseUrl}/invites/${token}`);
-    const body = (await res.json()) as { workspaceName: string; expiresAt: string | null };
+    const body = (await res.json()) as { workspaceId: string; workspaceName: string; expiresAt: string | null };
 
     expect(res.status).toBe(200);
+    expect(body.workspaceId).toBe(workspaceId);
     expect(body.workspaceName).toBe("Studio");
     expect(body.expiresAt).not.toBeNull();
 });

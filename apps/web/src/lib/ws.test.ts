@@ -93,3 +93,21 @@ test("a dropped connection shows connecting while it retries", () => {
   expect(seen.at(-1)).toBe("connecting");
   cleanup();
 });
+
+test("close code 4410 reports the ended workspace and never reconnects", async () => {
+  let closed = 0;
+  const stop = ws.onWorkspaceClosed(() => closed++);
+  const seen: string[] = [];
+  const cleanup = mount(seen);
+  FakeSocket.instances.at(-1)?.open();
+  const before = FakeSocket.instances.length;
+
+  FakeSocket.instances.at(-1)?.close(4410);
+  await Bun.sleep(1200);
+
+  expect(closed).toBe(1);
+  expect(seen.at(-1)).toBe("disconnected");
+  expect(FakeSocket.instances.length).toBe(before);
+  stop();
+  cleanup();
+});

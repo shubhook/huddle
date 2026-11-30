@@ -159,6 +159,9 @@ export function DashboardPage({
   const [stateWorkspaceId, setStateWorkspaceId] = useState<string | null>(null);
   const [workspaceName, setWorkspaceName] = useState("");
   const [workspaceExpiresAt, setWorkspaceExpiresAt] = useState<string | null>(null);
+  // The socket listener lives across renders. Read the latest callback, which knows the open workspace.
+  const onWorkspaceEndedRef = useRef(onWorkspaceEnded);
+  onWorkspaceEndedRef.current = onWorkspaceEnded;
   /** Ticks once a minute so "Ends in" stays current. */
   const [clock, setClock] = useState(() => Date.now());
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -659,6 +662,11 @@ export function DashboardPage({
           dropChannel(channelId);
           break;
         }
+
+        case "workspace_ended":
+          // Any of the user's workspaces. App decides whether this one was open.
+          onWorkspaceEndedRef.current(message.workspaceId);
+          break;
 
         case "removed_from_channel":
           setChannels((current) =>

@@ -6,6 +6,7 @@ export type AppRoute =
   | "/signup"
   | "/join"
   | "/app"
+  | "/ended"
   | "/workspace/create";
 
 const ROUTES: AppRoute[] = [
@@ -14,6 +15,7 @@ const ROUTES: AppRoute[] = [
   "/signup",
   "/join",
   "/app",
+  "/ended",
   "/workspace/create",
 ];
 

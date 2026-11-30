@@ -104,6 +104,48 @@ export async function createInvite(workspaceId: string): Promise<{ token: string
     return res.data;
 }
 
+/** What an invite link opens, or "gone" for every link that no longer works. */
+export type InvitePreview =
+    | { kind: "open"; workspaceId: string; workspaceName: string; expiresAt: string | null }
+    | { kind: "gone" };
+
+/** True for the server's one answer to a dead link: ended, revoked, expired or unknown. */
+export function isGone(error: unknown): boolean {
+    return (
+        axios.isAxiosError(error) &&
+        error.response?.status === 404 &&
+        (error.response.data as { status?: unknown } | undefined)?.status === "gone"
+    );
+}
+
+/** The server's machine-readable error code, such as "name_taken", when it sent one. */
+export function apiErrorCode(error: unknown): string | undefined {
+    if (!axios.isAxiosError(error)) return undefined;
+    const code = (error.response?.data as { code?: unknown } | undefined)?.code;
+    return typeof code === "string" ? code : undefined;
+}
+
+/** Needs no session. */
+export async function getInvitePreview(token: string): Promise<InvitePreview> {
+    try {
+        const res = await axios.get(`${API_URL}/invites/${encodeURIComponent(token)}`);
+        return { kind: "open", ...res.data };
+    } catch (error) {
+        if (isGone(error)) return { kind: "gone" };
+        throw error;
+    }
+}
+
+/** Joins with only a display name. The server sets the session cookie. */
+export async function joinAsGuest(token: string, displayName: string): Promise<{ workspaceId: string }> {
+    const res = await axios.post(
+      `${API_URL}/invites/${encodeURIComponent(token)}/guest`,
+      { displayName },
+      { withCredentials: true },
+    );
+    return res.data;
+}
+
 export async function joinWorkspace(inviteCode: string): Promise<{ workspaceId: string }> {
     const token = inviteCode.split("/").filter(Boolean).pop() ?? inviteCode;
     const res = await axios.post(
@@ -136,6 +178,7 @@ export interface ChannelMember {
     id: string;
     username: string;
     avatarId: string | null;
+    isGuest?: boolean;
     /** Workspace role: "owner", "admin" or "member". */
     role: string;
 }
@@ -207,8 +250,12 @@ export async function markChannelRead(channelId: string, messageId: string): Pro
   
   export interface CurrentUser {
     id: string;
+    /** For a guest, the display name they picked. */
     username: string;
-    email: string;
+    /** Null for guests. */
+    email: string | null;
+    /** Joined one workspace by link, with no account. Absent in user records cached before guests existed. */
+    isGuest?: boolean;
     /** Changes on each upload. Null when the user has no picture. */
     avatarId: string | null;
 }
