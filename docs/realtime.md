@@ -15,7 +15,7 @@ Upgrade order in `apps/server/src/socket/index.ts`:
 
 Once connected, the server subscribes the socket to every channel the user belongs to, in every workspace, and sends `subscribed` with their ids. Nothing has to be joined by hand. That is what lets unread markers light up for channels that are not open. The cost is fan-out: each message goes to every connected member's sockets, not just those who have the channel open.
 
-Close code 4401 means the session ended. The client must not reconnect. Any other close, the client retries with exponential backoff and jitter (500 ms up to 15 s), and the new socket is subscribed again.
+Close code 4401 means the session ended. Close code 4410 means the guest's only workspace ended. In both cases the client must not reconnect. Any other close, the client retries with exponential backoff and jitter (500 ms up to 15 s), and the new socket is subscribed again.
 
 ## Frames the client may send
 
@@ -36,7 +36,8 @@ Server-pushed:
 | `channels_added` | The user was added to channels (a channel was created, or they joined a workspace). The socket already receives them |
 | `new_message` | A message was saved for a channel this socket is in. Carries the sender's `clientMessageId` |
 | `removed_from_channel` | Membership recheck found the user is no longer in the channel |
-| `channel_deleted` | An owner or admin deleted a channel. Sent to every socket of every member, joined to that channel or not |
+| `channel_deleted` | An owner or admin ended a channel. Sent to every socket of every member, joined to that channel or not |
+| `workspace_ended` | The workspace was ended by its owner (`reason: "ended"`) or the sweep (`"expired"`). Sent to every member's sockets. Guests' sockets close with 4410 right after |
 
 ## How a send lands
 

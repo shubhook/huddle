@@ -10,7 +10,8 @@
     "dev": "bun run dev:server & bun run dev:web",
     "db:generate": "cd apps/server && bunx prisma generate",
     "db:migrate": "cd apps/server && bunx prisma migrate deploy",
-    "typecheck": "tsc --noEmit -p packages/protocol && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web"
+    "typecheck": "tsc --noEmit -p packages/protocol && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web",
+    "smoke": "cd apps/server && bun run scripts/smoke.ts"
   },
   "keywords": [],
   "author": "",

@@ -9,6 +9,7 @@ How Huddle is put together, and how to run it. The root [README](../README.md) i
 | [Architecture](./architecture.md) | How the API, socket, web, and Postgres fit |
 | [Auth and sessions](./auth.md) | Cookies, JWT + Session rows, GitHub OAuth, logout |
 | [Workspaces and channels](./workspaces.md) | Membership, invites, channels, who can do what |
+| [Temporary workspaces](./temporary.md) | Expiry, ending, guests, the sweep, old links, the migrations |
 | [Realtime](./realtime.md) | WebSocket frames, Redis bus, reconnect, membership checks |
 | [Web client](./web.md) | Hash routes, how the dashboard talks to the API |
 | [HTTP and WebSocket API](./api.md) | Routes and frame types |

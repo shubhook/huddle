@@ -24,7 +24,6 @@ export async function previewInvite(req: Request, res: Response) {
             // send an existing member straight in instead of asking them to join again.
             workspaceId: invite.workspace.id,
             workspaceName: invite.workspace.name,
-            channelName: null,
             expiresAt: invite.workspace.expiresAt,
         });
     } catch (e) {
@@ -69,7 +68,7 @@ export async function joinAsGuestHandler(req: Request, res: Response) {
         const token = await startSession(joined.userId, req.get("user-agent"));
         setAuthCookie(res, token);
 
-        res.status(201).json({ workspaceId: joined.workspaceId, channelId: null });
+        res.status(201).json({ workspaceId: joined.workspaceId });
     } catch (e) {
         if (e instanceof GuestJoinFailure) {
             if (e.code === "gone") res.status(404).json(GONE_BODY);

@@ -109,6 +109,18 @@ bun test
 
 The suite starts the API on a random port and opens two WebSocket clients against it. It also checks the per-socket queue, membership and session rechecks, and that a publish still lands in this process when Redis is down.
 
+The temporary-workspace tests (ending, guests, the sweep, old links) and `prisma/migrations.test.ts` run in the same `bun test`. The migration test creates and drops a scratch database on the same server, so the database user needs `CREATEDB`. The Compose user has it.
+
+Type checks for every package: `bun run typecheck`.
+
+End-to-end, against a real API process and a local database only:
+
+```bash
+DATABASE_URL=postgresql://huddle:huddle@127.0.0.1:5432/huddle bun run smoke
+```
+
+It signs up a host, creates a one-hour workspace, joins a guest, chats over two sockets, ends the workspace, and checks the `workspace_ended` events, the guest's 4410 close, the gone invite link, and that the database holds nothing of the workspace. It refuses to run against a non-local database.
+
 ## API in Docker
 
 ```bash

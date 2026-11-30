@@ -13,7 +13,8 @@ Dev server: `bun --hot src/index.ts` on port 3008. `/*` serves `index.html`. Pro
 | `#/` | Landing |
 | `#/signin` | Sign in. `#/signin/<code>` is a GitHub failure |
 | `#/signup` | Sign up |
-| `#/join/<token>` | Join workspace. Signed-out users are sent to sign-in with the token kept in `sessionStorage` |
+| `#/join/<token>` | Join workspace. Shows the invite's workspace name first. Signed-in users join with their account. Signed-out users join as a guest with a display name, or sign in with the token kept in `sessionStorage`. A dead link shows the ended screen |
+| `#/ended` | "This huddle has ended or never existed." Shown after `workspace_ended` for the open workspace, close 4410, or `#/app/<id>` for a workspace that is not yours |
 | `#/workspace/create` | Name a workspace, then copy an invite link |
 | `#/app` or `#/app/<workspaceId>` | Dashboard |
 
@@ -49,7 +50,7 @@ The production build must pass `env: "BUN_PUBLIC_*"` to `Bun.build`. Without it 
 
 Incoming `new_message` and REST history merge by id, newest copy wins, sorted by `createdAt` then id. The composer still accepts input when the socket is down. The send just does not leave the machine.
 
-Connection status is the badge in the sidebar (`connecting` / `connected` / `disconnected`). Close code 4401, or a reconnect that gets 401 from `/auth/me`, clears the session and the app sends you to sign-in.
+Connection status is the badge in the sidebar (`connecting` / `connected` / `disconnected`). Close code 4401, or a reconnect that gets 401 from `/auth/me`, clears the session and the app sends you to sign-in (guests go to the ended screen instead). Close code 4410 clears the guest's session and shows the ended screen.
 
 ## Screens that are not the dashboard
 

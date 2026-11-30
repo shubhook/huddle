@@ -228,7 +228,7 @@ After every unit: `tsc --noEmit` for server, web and protocol, `bun run build` f
 12. `feat(web): end workspace and end channel dialogs`.
 13. `feat(web): ended screen and old links` (ended screen, `workspace_ended`, 4410, join preview, `#/app/<unknown>`).
 14. `feat(web): guest join and guest UI` (includes the sender id fix).
-15. `feat: channel invite links` (M4). Optional, can be dropped.
+15. ~~`feat: channel invite links` (M4)~~. Dropped (you left it to me): joining already adds people to every channel, so a channel link would only pick the first channel shown, at the cost of another migration.
 16. `chore: smoke test script and docs`. `apps/server/scripts/smoke.ts`: sign up an owner, create a workspace with 1h expiry, create an invite, join one guest, open two sockets, chat, end as owner, check both got `workspace_ended`, the guest socket closed with 4410, and `GET /invites/:token` returns 404 gone. Updates `docs/api.md`, `docs/realtime.md`, `docs/workspaces.md`, `docs/web.md`, `README.md`, `.env.example`.
 
 The ended screen in the browser is checked by hand. The smoke script checks the API side.
@@ -282,3 +282,24 @@ Tests run against a local Docker Postgres only (approved), bound to 127.0.0.1.
 8. Up to one sweep interval (60 s) of chat after expiry. Documented in decision 13.
 9. Name confusion: a registered user can later join with a username equal to a guest's name. The "Guest" label and the sender id fix prevent mix-ups in the client, but the two names look the same.
 10. With several API processes, delivery relies on the Redis bus, as all realtime events already do. With Redis down, other processes miss `workspace_ended`. The existing membership recheck (every 60 s) drops their subscriptions, and the user's next request gets 403, so data never leaks, but those clients would not see the ended screen until they reload.
+
+## 13. Progress log
+
+| Unit | Commit | Result |
+| --- | --- | --- |
+| 1 pin typescript | `e4c89c7` | typecheck clean |
+| 2 status pill | `16a2ddf` | 4 web tests |
+| 3 local test DB | `38bbcfc` | realtime suite passes; fixed a Bun-only teardown hang |
+| 4 workspace expiry (M1) | `07ae728` | adds `src/app.ts` and a test harness |
+| 5 cascades (M2) | `8b0dc01` | migration safety test passes |
+| 6 end workspace and channel | `94224d3` | orphan, permission and race tests |
+| 7 workspace_ended | `30ad6f6` | real-socket tests |
+| 8 gone responses, preview | `dbfe693` | identical 404 for every dead link |
+| 9 guest join (M3) | `2237e6e` | 17 guest tests |
+| 10 sweep | `5b1bf58` | parallel and race tests |
+| 11 web expiry | `431e4ab` | |
+| 12 web end dialogs | `9eebb69` | |
+| 13 web ended screen | `735ef16` | 4410 client test |
+| 14 web guest UI | `2e8e6d1` | |
+| 15 channel invites | dropped | see unit list |
+| 16 smoke test and docs | this commit | `bun run smoke`: 14 checks pass |
