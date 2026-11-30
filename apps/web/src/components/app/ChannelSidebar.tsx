@@ -16,6 +16,8 @@ export type Presence = "online" | "connecting" | "offline";
 
 interface ChannelSidebarProps {
   workspaceName: string;
+  /** "Ends in 3 h" under the name, for a workspace with an expiry. */
+  endsLabel?: string;
   channels: SidebarChannel[];
   activeId?: string;
   username: string;
@@ -35,6 +37,7 @@ interface ChannelSidebarProps {
 
 export function ChannelSidebar({
   workspaceName,
+  endsLabel,
   channels,
   activeId,
   username,
@@ -70,7 +73,10 @@ export function ChannelSidebar({
   return (
     <aside className="side">
       <div className="side__head">
-        <h2 className="side__ws">{workspaceName}</h2>
+        <div className="side__title">
+          <h2 className="side__ws">{workspaceName}</h2>
+          {endsLabel && <span className="side__ends">{endsLabel}</span>}
+        </div>
         {onInvite && (
           <button
             type="button"

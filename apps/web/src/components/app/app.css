@@ -235,6 +235,21 @@
     padding: 0 12px 0 16px;
   }
 
+  .side__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .side__ends {
+    overflow: hidden;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
   .side__ws {
     flex: 1;
     min-width: 0;

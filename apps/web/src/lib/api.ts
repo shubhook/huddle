@@ -64,17 +64,32 @@ export interface WorkspaceSummary {
     id: string;
     name: string;
     role: string;
+    /** When the workspace ends for good. Null means never. */
+    expiresAt: string | null;
 }
+
+/** How long a new workspace lives. The server accepts exactly these. */
+export type WorkspaceLifetime = "1h" | "24h" | "7d" | "never";
+
+export const WORKSPACE_LIFETIMES: { value: WorkspaceLifetime; label: string }[] = [
+    { value: "1h", label: "1 hour" },
+    { value: "24h", label: "24 hours" },
+    { value: "7d", label: "7 days" },
+    { value: "never", label: "Never" },
+];
 
 export async function listWorkspaces(): Promise<WorkspaceSummary[]> {
     const res = await axios.get(`${API_URL}/workspaces`, { withCredentials: true });
     return res.data.workspaces;
 }
 
-export async function createWorkspace(name: string): Promise<{ workspaceId: string }> {
+export async function createWorkspace(
+    name: string,
+    expiresIn: WorkspaceLifetime,
+): Promise<{ workspaceId: string; expiresAt: string | null }> {
     const res = await axios.post(
       `${API_URL}/workspaces`,
-      { name },
+      { name, expiresIn },
       { withCredentials: true }
     );
     return res.data;
@@ -167,6 +182,8 @@ export async function markChannelRead(channelId: string, messageId: string): Pro
       id: string;
       name: string;
       createdAt: string;
+      /** When the workspace ends for good. Null means never. */
+      expiresAt: string | null;
     };
     channels: {
       id: string;

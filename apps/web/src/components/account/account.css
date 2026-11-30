@@ -89,7 +89,8 @@
     color: var(--muted-2);
   }
 
-  .f input {
+  .f input,
+  .f select {
     height: 44px;
     padding: 0 12px;
     border-radius: 12px;
@@ -100,7 +101,8 @@
     outline: none;
   }
 
-  .f input:focus {
+  .f input:focus,
+  .f select:focus {
     border-color: #b9cff8;
     box-shadow: 0 0 0 4px #2563eb14;
   }

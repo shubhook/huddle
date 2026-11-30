@@ -11,6 +11,7 @@ import { ChatLayout } from "@/components/app/ChatLayout";
 import { Composer, MAX_MESSAGE_LENGTH } from "@/components/app/Composer";
 import { DeleteChannelDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
 import { EmptyChannel } from "@/components/app/EmptyChannel";
+import { endsIn } from "@/components/app/format";
 import { MessageFeed, MessageSkeleton, type FeedItem } from "@/components/app/MessageFeed";
 import { ProfileView } from "@/components/app/ProfileView";
 import { useTheme } from "@/components/app/useTheme";
@@ -153,6 +154,9 @@ export function DashboardPage({
   /** The workspace the state below belongs to. Lags the prop for one render on a switch. */
   const [stateWorkspaceId, setStateWorkspaceId] = useState<string | null>(null);
   const [workspaceName, setWorkspaceName] = useState("");
+  const [workspaceExpiresAt, setWorkspaceExpiresAt] = useState<string | null>(null);
+  /** Ticks once a minute so "Ends in" stays current. */
+  const [clock, setClock] = useState(() => Date.now());
   const [memberCount, setMemberCount] = useState<number | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
@@ -457,6 +461,7 @@ export function DashboardPage({
     setExhausted(new Set());
     setActiveChannelId(snapshot?.activeChannelId ?? null);
     setWorkspaceName(snapshot?.name ?? "");
+    setWorkspaceExpiresAt(workspaces.find((workspace) => workspace.id === workspaceId)?.expiresAt ?? null);
     setMemberCount(snapshot?.memberCount ?? null);
     setView("chat");
     knownSenders.current = new Set([
@@ -469,6 +474,7 @@ export function DashboardPage({
         if (cancelled) return;
         const fresh = workspace.channels.map(({ id, name }) => ({ id, name }));
         setWorkspaceName(workspace.general.name);
+        setWorkspaceExpiresAt(workspace.general.expiresAt);
         setMemberCount(workspace.members.length);
         setChannels(fresh);
         setUnread(new Set(workspace.unreadChannelIds));
@@ -506,6 +512,12 @@ export function DashboardPage({
     }, CACHE_WRITE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [stateWorkspaceId, workspaceName, memberCount, channels, activeChannelId, messages, unread]);
+
+  useEffect(() => {
+    if (!workspaceExpiresAt) return;
+    const timer = setInterval(() => setClock(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, [workspaceExpiresAt]);
 
   useEffect(() => {
     // Listen first, so the "connecting" that connectSocket() emits is not missed.
@@ -991,6 +1003,7 @@ export function DashboardPage({
       sidebar={
         <ChannelSidebar
           workspaceName={workspaceName}
+          endsLabel={workspaceExpiresAt ? endsIn(workspaceExpiresAt, clock) : undefined}
           channels={sidebarChannels}
           activeId={view === "chat" ? activeChannel?.id : undefined}
           username={user.username}

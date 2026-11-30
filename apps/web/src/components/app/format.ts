@@ -45,3 +45,16 @@ export function dayLabel(iso: string): string {
     day: "numeric",
   });
 }
+
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+
+/** "Ends in 45 min", "Ends in 3 h", "Ends in 2 days". For a workspace with an expiry. */
+export function endsIn(iso: string, now = Date.now()): string {
+  const left = new Date(iso).getTime() - now;
+  if (left <= MINUTE_MS) return "Ending now";
+  if (left < HOUR_MS) return `Ends in ${Math.ceil(left / MINUTE_MS)} min`;
+  if (left < DAY_MS) return `Ends in ${Math.round(left / HOUR_MS)} h`;
+  const days = Math.round(left / DAY_MS);
+  return `Ends in ${days} ${days === 1 ? "day" : "days"}`;
+}

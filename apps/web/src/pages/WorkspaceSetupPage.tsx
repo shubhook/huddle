@@ -2,7 +2,20 @@ import { useState, type FormEvent } from "react";
 
 import { AccountLayout, FormError } from "@/components/account/AccountLayout";
 import { CopyRow } from "@/components/ui/CopyRow";
-import { createInvite, createWorkspace, getApiErrorMessage } from "@/lib/api";
+import {
+  createInvite,
+  createWorkspace,
+  getApiErrorMessage,
+  WORKSPACE_LIFETIMES,
+  type WorkspaceLifetime,
+} from "@/lib/api";
+
+/** What the "Ends after" choice means once created, for the invite step. */
+function lifetimeNote(expiresIn: WorkspaceLifetime): string {
+  if (expiresIn === "never") return "It stays until you end it.";
+  const label = WORKSPACE_LIFETIMES.find((option) => option.value === expiresIn)?.label ?? expiresIn;
+  return `It ends for good after ${label}, with every message in it.`;
+}
 
 interface WorkspaceSetupPageProps {
   /** Called with the new workspace once the user is done with the invite step. */
@@ -12,9 +25,11 @@ interface WorkspaceSetupPageProps {
 /** Name a workspace, then share its invite link. */
 export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
   const [name, setName] = useState("");
+  // Huddles are temporary by default. Never is still one click away.
+  const [expiresIn, setExpiresIn] = useState<WorkspaceLifetime>("24h");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
+  const [created, setCreated] = useState<{ id: string; name: string; expiresIn: WorkspaceLifetime } | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [inviteError, setInviteError] = useState<string>();
 
@@ -25,8 +40,8 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
     setBusy(true);
     setError(undefined);
     try {
-      const { workspaceId } = await createWorkspace(trimmed);
-      setCreated({ id: workspaceId, name: trimmed });
+      const { workspaceId } = await createWorkspace(trimmed, expiresIn);
+      setCreated({ id: workspaceId, name: trimmed, expiresIn });
       createInvite(workspaceId)
         .then(({ token }) => setInviteUrl(`${window.location.origin}/#/join/${token}`))
         .catch((err) =>
@@ -53,7 +68,10 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
         {inviteError ? (
           <FormError message={inviteError} />
         ) : (
-          <p className="note">Anyone with the link joins every channel. It expires in 7 days.</p>
+          <p className="note">
+            Anyone with the link can join every channel, with an account or as a guest. The link
+            works for 7 days at most. {lifetimeNote(created.expiresIn)}
+          </p>
         )}
         <button type="button" className="btn btn--primary" onClick={() => onDone(created.id)}>
           Enter workspace
@@ -70,7 +88,7 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
   return (
     <AccountLayout
       title="Name your workspace"
-      lede="Something short. You can invite people after this."
+      lede="Something short, and how long it should last. You can invite people after this."
     >
       <form onSubmit={handleCreate}>
         <label className="f">
@@ -85,6 +103,21 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
             onChange={(event) => setName(event.target.value)}
             required
           />
+        </label>
+        <label className="f">
+          Ends after
+          <select
+            name="expiresIn"
+            value={expiresIn}
+            onChange={(event) => setExpiresIn(event.target.value as WorkspaceLifetime)}
+          >
+            {WORKSPACE_LIFETIMES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <small>When it ends, the workspace and every message in it are deleted for good.</small>
         </label>
         <FormError message={error} />
         <button className="btn btn--primary" type="submit" disabled={busy || !name.trim()}>
