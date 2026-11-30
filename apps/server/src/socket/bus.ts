@@ -13,7 +13,16 @@ export type BusEvent =
     | { kind: "revoke_sessions"; sessionIds: string[] }
     | { kind: "channel_deleted"; channelId: string; userIds: string[] }
     /** These users became members of these channels. Their open sockets subscribe to them. */
-    | { kind: "channels_joined"; userIds: string[]; channelIds: string[] };
+    | { kind: "channels_joined"; userIds: string[]; channelIds: string[] }
+    /** The workspace and everything in it was deleted. Guests in guestUserIds are disconnected. */
+    | {
+          kind: "workspace_ended";
+          workspaceId: string;
+          reason: "ended" | "expired";
+          userIds: string[];
+          channelIds: string[];
+          guestUserIds: string[];
+      };
 
 type BusHandler = (event: BusEvent) => void;
 type RedisClient = ReturnType<typeof createClient>;

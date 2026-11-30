@@ -1,4 +1,5 @@
 import { prisma } from "../db";
+import { publishEvent } from "../socket/bus";
 
 /** Why a workspace ended. Sent to clients, so they can word the ended screen. */
 export type EndReason = "ended" | "expired";
@@ -30,6 +31,16 @@ const END_TIMEOUT_MS = 30_000;
  * null. Only the caller that deleted the row gets the details to broadcast.
  */
 export async function endWorkspace(workspaceId: string, reason: EndReason): Promise<EndedWorkspace | null> {
+    const ended = await deleteWorkspace(workspaceId, reason);
+
+    // After the commit, so no client is told before the rows are really gone.
+    if (ended) {
+        await publishEvent({ kind: "workspace_ended", ...ended, guestUserIds: [] });
+    }
+    return ended;
+}
+
+async function deleteWorkspace(workspaceId: string, reason: EndReason): Promise<EndedWorkspace | null> {
     return prisma.$transaction(
         async (tx) => {
             const locked = await tx.$queryRaw<{ id: string }[]>`

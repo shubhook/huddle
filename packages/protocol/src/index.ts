@@ -82,6 +82,16 @@ export const serverFrameSchema = z.discriminatedUnion("type", [
         type: z.literal("channel_deleted"),
         channelId: z.string(),
     }),
+    /**
+     * The workspace was ended by its owner or reached its expiry, and everything in it is
+     * deleted. The socket no longer receives its channels. Guests are disconnected next,
+     * with CLOSE_WORKSPACE_ENDED.
+     */
+    z.object({
+        type: z.literal("workspace_ended"),
+        workspaceId: z.string(),
+        reason: z.enum(["ended", "expired"]),
+    }),
     /** Sent once per connection: the socket now receives every one of these channels. */
     z.object({
         type: z.literal("subscribed"),
@@ -108,3 +118,6 @@ export const MAX_FRAME_BYTES = 16 * 1024;
 
 /** Close code the client treats as "your session is gone, do not reconnect". */
 export const CLOSE_SESSION_ENDED = 4401;
+
+/** Close code for "the one workspace this guest belonged to has ended". Do not reconnect. */
+export const CLOSE_WORKSPACE_ENDED = 4410;

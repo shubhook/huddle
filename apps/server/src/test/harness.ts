@@ -140,3 +140,83 @@ export async function cleanup() {
     created.users.clear();
     created.workspaces.clear();
 }
+
+const { serverFrameSchema } = await import("@huddle/protocol");
+type ServerFrame = import("@huddle/protocol").ServerFrame;
+type ClientFrame = import("@huddle/protocol").ClientFrame;
+
+/** A browser-like socket that records every frame it gets and how it closed. */
+export class TestSocket {
+    readonly frames: ServerFrame[] = [];
+    closed: { code: number } | null = null;
+    private readonly ws: WebSocket;
+    private readonly opened: Promise<void>;
+
+    constructor(url: string, cookie: string) {
+        this.ws = new WebSocket(url, { headers: { Cookie: cookie, Origin: ORIGIN } });
+        this.opened = new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error("socket open timed out")), 4000);
+            this.ws.addEventListener("open", () => {
+                clearTimeout(timer);
+                resolve();
+            });
+        });
+        this.ws.addEventListener("message", (event) => {
+            const parsed = serverFrameSchema.safeParse(JSON.parse(String(event.data)));
+            if (parsed.success) this.frames.push(parsed.data);
+        });
+        this.ws.addEventListener("close", (event) => {
+            this.closed = { code: event.code };
+        });
+    }
+
+    ready(): Promise<void> {
+        return this.opened;
+    }
+
+    send(frame: ClientFrame) {
+        this.ws.send(JSON.stringify(frame));
+    }
+
+    get isOpen(): boolean {
+        return this.ws.readyState === WebSocket.OPEN;
+    }
+
+    async waitFor<T extends ServerFrame["type"]>(
+        type: T,
+        match: (frame: Extract<ServerFrame, { type: T }>) => boolean = () => true,
+        timeoutMs = 4000,
+    ): Promise<Extract<ServerFrame, { type: T }>> {
+        const start = Date.now();
+        while (Date.now() - start < timeoutMs) {
+            const found = this.frames.find(
+                (frame): frame is Extract<ServerFrame, { type: T }> =>
+                    frame.type === type && match(frame as Extract<ServerFrame, { type: T }>),
+            );
+            if (found) return found;
+            await Bun.sleep(15);
+        }
+        throw new Error(`timed out waiting for ${type}; saw ${this.frames.map((frame) => frame.type).join(", ") || "nothing"}`);
+    }
+
+    async waitForClose(timeoutMs = 4000): Promise<{ code: number }> {
+        const start = Date.now();
+        while (Date.now() - start < timeoutMs) {
+            if (this.closed) return this.closed;
+            await Bun.sleep(15);
+        }
+        throw new Error("timed out waiting for the socket to close");
+    }
+
+    close() {
+        if (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING) this.ws.close();
+    }
+}
+
+/** Opens a socket as this user and waits for the initial subscription. */
+export async function openSocket(server: TestServer, cookie: string): Promise<TestSocket> {
+    const socket = new TestSocket(server.wsUrl, cookie);
+    await socket.ready();
+    await socket.waitFor("subscribed");
+    return socket;
+}

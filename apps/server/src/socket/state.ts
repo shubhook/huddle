@@ -1,5 +1,5 @@
 import { WebSocket } from "ws";
-import { CLOSE_SESSION_ENDED, type ServerFrame } from "@huddle/protocol";
+import { CLOSE_SESSION_ENDED, CLOSE_WORKSPACE_ENDED, type ServerFrame } from "@huddle/protocol";
 import { type AuthenticatedWebSocket } from "./types";
 
 export const channelSubscriptions = new Map<string, Set<AuthenticatedWebSocket>>();
@@ -148,6 +148,32 @@ export function deliverChannelDeleted(channelId: string, userIds: string[]) {
     for (const ws of connections) {
         if (members.has(ws.userId)) {
             sendFrame(ws, { type: "channel_deleted", channelId });
+        }
+    }
+}
+
+/**
+ * An ended workspace: forget its channels, tell every member's sockets, then close the
+ * sockets of its guests. The frame goes out before the close on the same socket, so a
+ * guest's client sees why it was disconnected.
+ */
+export function deliverWorkspaceEnded(event: {
+    workspaceId: string;
+    reason: "ended" | "expired";
+    userIds: string[];
+    channelIds: string[];
+    guestUserIds: string[];
+}) {
+    for (const channelId of event.channelIds) channelSubscriptions.delete(channelId);
+
+    const members = new Set(event.userIds);
+    const guests = new Set(event.guestUserIds);
+    for (const ws of connections) {
+        if (members.has(ws.userId) || guests.has(ws.userId)) {
+            sendFrame(ws, { type: "workspace_ended", workspaceId: event.workspaceId, reason: event.reason });
+        }
+        if (guests.has(ws.userId)) {
+            ws.close(CLOSE_WORKSPACE_ENDED, "workspace ended");
         }
     }
 }
