@@ -3,7 +3,7 @@ import { asyncHandler } from "../utils/async-handler";
 import { requireAuth } from "../utils/auth";
 import { requireWorkspaceRole, workspaceAuth } from "../middleware/workspace.middleware";
 import { byIp, byUser, HOUR, rateLimit } from "../utils/rate-limit";
-import { createWorkspace, createInvites, joinWorkspace, getWorkspaceDetails, listInvites, listWorkspaces, revokeInvite } from "../controllers/workspace.controller";
+import { createWorkspace, createInvites, endWorkspaceHandler, joinWorkspace, getWorkspaceDetails, listInvites, listWorkspaces, revokeInvite } from "../controllers/workspace.controller";
 
 export const  workspaceRouter = Router();
 
@@ -34,3 +34,12 @@ workspaceRouter.post(
     asyncHandler(joinWorkspace),
 );
 workspaceRouter.get('/workspaces/:id', requireAuth, workspaceAuth, asyncHandler(getWorkspaceDetails));
+// Ending deletes the workspace and all its history for everyone, so it is the owner's call only.
+workspaceRouter.delete(
+    '/workspaces/:id',
+    requireAuth,
+    workspaceAuth,
+    owners,
+    rateLimit({ name: "end-workspace-user", windowMs: HOUR, max: 20, key: byUser }),
+    asyncHandler(endWorkspaceHandler),
+);

@@ -3,6 +3,7 @@ import { expiryFor, new_workspace_schema } from "../types/request.schema";
 import { prisma } from "../db";
 import crypto from "crypto";
 import { publishEvent } from "../socket/bus";
+import { endWorkspace } from "../services/end.service";
 
 class WorkspaceNotFoundError extends Error {
     constructor(workspaceId: string) {
@@ -342,5 +343,29 @@ export async function getWorkspaceDetails(req: Request, res: Response) {
         }
         console.error(e);
         res.status(500).json({ message: "Failed to get workspace details. Please try again." });
+    }
+}
+
+/**
+ * Ends the workspace for everyone: deletes it with every channel, message, membership and
+ * invite. Runs after workspaceAuth and the owner check.
+ */
+export async function endWorkspaceHandler(req: Request, res: Response) {
+    const workspaceId = req.params.id as string;
+
+    try {
+        const ended = await endWorkspace(workspaceId, "ended");
+
+        // Another end (or the sweep) got there first.
+        if (!ended) {
+            res.status(404).json({ status: "gone" });
+            return;
+        }
+
+        res.status(204).end();
+    }
+    catch (e) {
+        console.error(e);
+        res.status(500).json({ message: "Failed to end workspace. Please try again." });
     }
 }

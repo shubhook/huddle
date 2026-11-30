@@ -2,7 +2,7 @@ import type { ServerFrame } from "@huddle/protocol";
 import { prisma } from "../db";
 import { publishEvent } from "../socket/bus";
 import { consumeLimit, type LimitWindow } from "../utils/rate-limit";
-import { assertChannelAccess } from "./channel-access";
+import { assertChannelAccess, ChannelAccessError } from "./channel-access";
 
 export interface ChannelMessageEvent {
     id: string;
@@ -95,6 +95,11 @@ export async function sendChannelMessage(input: {
         if ((e as { code?: string }).code === "P2002" && input.clientMessageId) {
             const existing = await findByClientMessageId(input.userId, input.clientMessageId);
             if (existing) return toEvent(existing);
+        }
+        // The channel was ended between the access check and the insert. The end holds
+        // a row lock, so the insert waited and then found nothing to point at.
+        if ((e as { code?: string }).code === "P2003") {
+            throw new ChannelAccessError("channel_not_found");
         }
         throw e;
     }
