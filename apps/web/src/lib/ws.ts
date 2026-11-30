@@ -62,8 +62,14 @@ export function getConnectionStatus(): ConnectionStatus {
   return status;
 }
 
+/**
+ * Calls the listener with the current status straight away, then on every change.
+ * A listener added after connectSocket() would otherwise miss the "connecting" it
+ * emitted and keep showing whatever it started with.
+ */
 export function onStatusChange(listener: StatusListener): () => void {
   statusListeners.add(listener);
+  listener(status);
   return () => statusListeners.delete(listener);
 }
 

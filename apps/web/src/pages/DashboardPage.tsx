@@ -169,7 +169,10 @@ export function DashboardPage({
   const [pending, setPending] = useState<PendingSend[]>([]);
   /** Ids of messages this tab sent and the server confirmed. */
   const [delivered, setDelivered] = useState<ReadonlySet<string>>(new Set());
-  const [status, setStatus] = useState<ConnectionStatus>(getConnectionStatus());
+  // The page connects as soon as it mounts, so the first paint says "Connecting", not "Offline".
+  const [status, setStatus] = useState<ConnectionStatus>(() =>
+    getConnectionStatus() === "connected" ? "connected" : "connecting",
+  );
   const [hasConnected, setHasConnected] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [view, setView] = useState<"chat" | "profile">("chat");
@@ -505,8 +508,10 @@ export function DashboardPage({
   }, [stateWorkspaceId, workspaceName, memberCount, channels, activeChannelId, messages, unread]);
 
   useEffect(() => {
-    connectSocket();
+    // Listen first, so the "connecting" that connectSocket() emits is not missed.
+    // StrictMode runs this twice (connect, disconnect, connect) and the order holds each time.
     const unsubscribe = onStatusChange(setStatus);
+    connectSocket();
     return () => {
       unsubscribe();
       disconnectSocket();
