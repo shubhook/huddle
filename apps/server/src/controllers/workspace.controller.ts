@@ -4,6 +4,7 @@ import { prisma } from "../db";
 import crypto from "crypto";
 import { publishEvent } from "../socket/bus";
 import { endWorkspace } from "../services/end.service";
+import { findUsableInvite, GONE_BODY, inviteExpiry, isExpired } from "../services/invite.service";
 
 class WorkspaceNotFoundError extends Error {
     constructor(workspaceId: string) {
@@ -157,6 +158,12 @@ export async function createInvites(req: Request, res: Response) {
     }
 
     try {
+        const workspace = await prisma.workspace.findUnique({ where: { id: workspaceId }, select: { expiresAt: true } });
+        if (!workspace || isExpired(workspace.expiresAt)) {
+            res.status(404).json(GONE_BODY);
+            return;
+        }
+
         // Every invite is a key to the workspace until it expires, so keep the pile small.
         const active = await prisma.workspaceInvites.count({
             where: { workspaceId, expiresAt: { gt: new Date() } }
@@ -175,14 +182,16 @@ export async function createInvites(req: Request, res: Response) {
                 workspaceId: workspaceId,
                 token: hash,
                 createdId: req.userId,
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // expires in 7 days
+                // Seven days, or less if the workspace ends sooner.
+                expiresAt: inviteExpiry(workspace.expiresAt),
             }
         });
 
         res.status(201).json({
             message: "Invite created",
             inviteId: response.id,
-            token: response.token
+            token: response.token,
+            expiresAt: response.expiresAt,
         });
     }
     catch(e) {
@@ -198,25 +207,12 @@ export async function joinWorkspace(req: Request, res: Response) {
     const token: string = req.params.token as string;
     const userId: string = req.userId;
 
-    if(token == undefined ){
-        res.status(404).json({ message: `Missing token` });
-        return;
-    }
-
     try {
-        const response = await prisma.workspaceInvites.findUnique({
-            where: {
-                token: token,
-            }
-        });
+        // Unknown, revoked, expired, or its workspace ended: one answer for all of them.
+        const response = await findUsableInvite(token);
 
         if(!response) {
-            res.status(404).json({ message: `Invite not found` });
-            return;
-        }
-
-        if(response.expiresAt && response.expiresAt.getTime() < Date.now()) {
-            res.status(410).json({ message: `Invite has expired` });
+            res.status(404).json(GONE_BODY);
             return;
         }
 
@@ -267,6 +263,12 @@ export async function joinWorkspace(req: Request, res: Response) {
         // Two joins racing past the "already a member" check hit the unique index.
         if ((e as { code?: string }).code === "P2002") {
             res.status(409).json({ message: `User already exists in this workspace` });
+            return;
+        }
+
+        // The workspace was ended while this join waited on its row lock.
+        if ((e as { code?: string }).code === "P2003") {
+            res.status(404).json(GONE_BODY);
             return;
         }
 
