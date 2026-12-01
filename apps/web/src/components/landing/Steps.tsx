@@ -3,10 +3,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui/Icon";
 
 const EXPIRY = [
-  { id: "1h", label: "1h", line: "Ends in 1 hour" },
-  { id: "24h", label: "24h", line: "Ends in 24 hours" },
-  { id: "7d", label: "7d", line: "Ends in 7 days" },
-  { id: "never", label: "Never", line: "Ends when you say" },
+  { id: "1h", label: "1h", line: "Deletes in 1 hour" },
+  { id: "24h", label: "24h", line: "Deletes in 24 hours" },
+  { id: "7d", label: "7d", line: "Deletes in 7 days" },
+  { id: "never", label: "Never", line: "Stays until you delete it" },
 ] as const;
 
 function ExpiryPicker() {
@@ -21,15 +21,15 @@ function ExpiryPicker() {
           {current.line}
         </span>
       </div>
-      <div className="seg" role="radiogroup" aria-label="Ends after">
-        <span className="seg__thumb" style={{ "--i": index } as CSSProperties} aria-hidden />
+      <div className="exp" role="radiogroup" aria-label="Delete after">
+        <span className="exp__thumb" style={{ "--i": index } as CSSProperties} aria-hidden />
         {EXPIRY.map((option, i) => (
           <button
             key={option.id}
             type="button"
             role="radio"
             aria-checked={i === index}
-            className="seg__opt"
+            className="exp__opt"
             onClick={() => setIndex(i)}
           >
             {option.label}
@@ -123,13 +123,13 @@ function HoldToEnd() {
       >
         {state === "ended" ? (
           <span key="ended" className="swap">
-            Ended. Nothing kept.
+            Room deleted
           </span>
         ) : (
           <>
-            <span>Hold to end huddle</span>
+            <span>Hold to delete room</span>
             <span className="hold__fill" aria-hidden>
-              Hold to end huddle
+              Hold to delete room
             </span>
           </>
         )}
@@ -140,8 +140,8 @@ function HoldToEnd() {
 
 const STEPS = [
   {
-    title: "Start a chat",
-    body: "Pick when it ends, or keep it open.",
+    title: "Create a room",
+    body: "Pick when it deletes itself.",
     visual: <ExpiryPicker />,
   },
   {
@@ -150,8 +150,8 @@ const STEPS = [
     visual: <GuestJoin />,
   },
   {
-    title: "End it",
-    body: "Every message is deleted, for everyone.",
+    title: "Delete it",
+    body: "Every message is gone, for everyone.",
     visual: <HoldToEnd />,
   },
 ];

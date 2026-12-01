@@ -29,7 +29,7 @@ export function Navbar({ onOpenApp, onGetStarted }: NavbarProps) {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
         >
-          <LogoMark />
+          <LogoMark on="blue" />
           huddle
         </a>
         <div className="nav__end">

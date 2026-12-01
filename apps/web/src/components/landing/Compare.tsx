@@ -2,8 +2,8 @@ const COLUMNS = ["Huddle", "Group chat apps", "Work chat"];
 
 const ROWS = [
   ["To join, people need", "Just a name", "Your phone number", "An account"],
-  ["Ends on its own", "If you want", "No", "No"],
-  ["Old messages", "Gone when it ends", "Kept forever", "Kept forever"],
+  ["Deletes the whole chat on a timer", "If you want", "No", "No"],
+  ["Old messages", "Gone when you delete it", "Kept forever", "Kept forever"],
   ["Price", "Free", "Free", "Per person"],
 ];
 

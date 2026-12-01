@@ -111,7 +111,6 @@ const svg = await satori(
         color: ink,
       }}
     >
-      <span>Group chats that</span>
       <span
         style={{
           backgroundImage: "linear-gradient(180deg, #2965ec, #5c89f8)",
@@ -120,8 +119,9 @@ const svg = await satori(
           paddingBottom: 6,
         }}
       >
-        end
+        Temporary
       </span>
+      <span>chat rooms</span>
     </div>
 
     <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 520, marginTop: 40 }}>

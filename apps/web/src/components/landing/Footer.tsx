@@ -9,7 +9,7 @@ export function Footer({ onOpenApp }: FooterProps) {
     <footer className="foot">
       <div className="foot__in">
         <span className="logo">
-          <LogoMark />
+          <LogoMark on="blue" />
           huddle
         </span>
         <nav className="foot__links">

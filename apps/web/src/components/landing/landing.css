@@ -6,7 +6,24 @@
  * starts with a rule, and a small "+" sits where the rule meets a rail.
  */
 
+html:has(.landing),
+body:has(.landing) {
+  background: #1d4ed8;
+}
+
 .landing {
+  /* Blue theme. The landing redefines the shared tokens; the demo window and
+     the small UI cards reset them so they still read as the real app. */
+  --page: #1d4ed8;
+  --ink: #ffffff;
+  --body: #e8eeff;
+  --muted: #bfcefc;
+  --muted-2: #dbe4fe;
+  --line: #ffffff24;
+  --line-2: #ffffff38;
+  --surface: #ffffff0f;
+  --surface-soft: #ffffff1a;
+
   --l-ink: #171717;
   --l-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --l-col: min(1080px, calc(100% - 32px));
@@ -35,12 +52,11 @@
     padding: 0 18px;
     border: 0;
     border-radius: 10px;
-    background: var(--l-ink);
-    color: #fff;
+    background: #fff;
+    color: #1d4ed8;
     font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
-    box-shadow: inset 0 1px 0 #ffffff1f, 0 1px 2px #0000001f;
     transition:
       transform 160ms var(--l-ease-out),
       background-color 150ms ease;
@@ -77,7 +93,11 @@
 
   @media (hover: hover) and (pointer: fine) {
     .l-btn:hover {
-      background: #2b2b2b;
+      background: #eef3ff;
+    }
+
+    .vis .l-btn:hover {
+      background: #1e40af;
     }
 
     .l-link:hover,
@@ -87,7 +107,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid #fff;
     outline-offset: 2px;
   }
 
@@ -96,8 +116,7 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: #fdfdfdd9;
-    backdrop-filter: saturate(1.4) blur(12px);
+    background: #1d4ed8;
     border-bottom: 1px solid transparent;
     transition: border-color 200ms ease;
   }
@@ -195,9 +214,9 @@
     position: relative;
     display: inline-block;
     padding: 0 0.12em 0.04em;
-    border: 1px dashed #2563eb59;
-    background: #2563eb0d;
-    color: var(--blue);
+    border: 1px dashed #ffffff73;
+    background: #ffffff14;
+    color: #fff;
   }
 
   .mark i {
@@ -205,8 +224,8 @@
     width: 9px;
     height: 9px;
     background:
-      linear-gradient(var(--blue), var(--blue)) center / 1px 100% no-repeat,
-      linear-gradient(var(--blue), var(--blue)) center / 100% 1px no-repeat;
+      linear-gradient(#fff, #fff) center / 1px 100% no-repeat,
+      linear-gradient(#fff, #fff) center / 100% 1px no-repeat;
   }
 
   .mark i:nth-child(1) { top: -5px; left: -5px; }
@@ -249,7 +268,6 @@
     border-radius: 12px;
     border: 1px solid #1e1e20;
     background: var(--panel);
-    box-shadow: 0 24px 60px -32px #00000059;
     overflow: hidden;
     animation: l-rise 700ms var(--l-ease-out) 180ms both;
   }
@@ -287,6 +305,29 @@
     text-align: center;
     font-size: 13px;
     color: var(--muted);
+  }
+
+  /* Light tokens again inside product UI. */
+  .demo__frame,
+  .vis {
+    --page: #fdfdfd;
+    --surface: #ffffff;
+    --surface-soft: #f7f7f7;
+    --ink: #242424;
+    --body: #3d3d3d;
+    --muted: #848484;
+    --muted-2: #6d6e70;
+    --line: #efefef;
+    --line-2: #e6e6e6;
+  }
+
+  .vis :focus-visible {
+    outline-color: var(--blue);
+  }
+
+  .vis .l-btn {
+    background: var(--blue);
+    color: #fff;
   }
 
   /* Steps */
@@ -340,7 +381,8 @@
     margin-top: 24px;
     padding: 16px;
     border-radius: 10px;
-    background: var(--surface-soft);
+    background: var(--surface);
+    color: var(--ink);
     box-sizing: border-box;
   }
 
@@ -362,7 +404,7 @@
 
   /* Segmented control. All options share one width, so the thumb moves by
      its own width times the index. */
-  .seg {
+  .exp {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -371,7 +413,7 @@
     background: #ececec;
   }
 
-  .seg__thumb {
+  .exp__thumb {
     position: absolute;
     top: 3px;
     bottom: 3px;
@@ -379,12 +421,13 @@
     width: calc((100% - 6px) / 4);
     border-radius: 7px;
     background: var(--surface);
-    box-shadow: 0 1px 2px #0000001a, 0 0 0 0.5px #0000000d;
+    border: 1px solid var(--line-2);
+    box-sizing: border-box;
     transform: translateX(calc(var(--i) * 100%));
     transition: transform 220ms var(--l-ease-out);
   }
 
-  .seg__opt {
+  .exp__opt {
     position: relative;
     height: 28px;
     border: 0;
@@ -395,7 +438,7 @@
     transition: color 150ms ease;
   }
 
-  .seg__opt[aria-checked="true"] {
+  .exp__opt[aria-checked="true"] {
     color: var(--ink);
   }
 
@@ -613,7 +656,7 @@
       transform: none;
     }
 
-    .seg__thumb,
+    .exp__thumb,
     .hold,
     .l-btn {
       transition-property: none;
