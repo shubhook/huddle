@@ -51,11 +51,7 @@ export function Hero({ onGetStarted }: HeroProps) {
         <RoomNote onGetStarted={onGetStarted} />
       </div>
       <div className="hero__facts rise" style={{ "--d": "140ms" } as CSSProperties}>
-        <p>
-          Share a link. Friends join with a name, no account. The room deletes
-          itself after 1 hour, 24 hours or 7 days, and takes every message
-          with it.
-        </p>
+        <p>Built for the conversation, not the record of it.</p>
         <span>Free. Runs in the browser.</span>
       </div>
     </section>
