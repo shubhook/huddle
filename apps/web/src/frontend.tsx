@@ -5,6 +5,7 @@
  * It is included in `src/index.html`.
  */
 
+import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
@@ -12,7 +13,10 @@ import { App } from "./App";
 const elem = document.getElementById("root")!;
 const app = (
   <StrictMode>
-    <App />
+    {/* Motion animations follow the system "reduce motion" setting. */}
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
   </StrictMode>
 );
 

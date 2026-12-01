@@ -1,55 +1,77 @@
+import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
-import { Icon } from "@/components/ui/Icon";
-import { GITHUB_URL } from "@/components/landing/links";
-
-const INSTALL_CMD = "bun install && bun run dev";
+import { PixelBubble } from "@/components/landing/PixelBubble";
+import { PRESS, PRESS_TRANSITION, rise } from "@/lib/motion";
+import { savePendingRoomName } from "@/lib/pendingRoom";
 
 interface HeroProps {
   onGetStarted?: () => void;
 }
 
-export function Hero({ onGetStarted }: HeroProps) {
-  const [copied, setCopied] = useState(false);
+/** The white note on the bubble is the real form: name the room, create it. */
+function RoomNote({ onGetStarted }: HeroProps) {
+  const [name, setName] = useState("");
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section className="hero wrap">
-      <span className="pill">
-        <span className="pill__tag">New</span>
-        Redis pub/sub across API processes
-      </span>
-      <h1>
-        Team chat that
-        <br />
-        <em>arrives as it&apos;s sent</em>
-      </h1>
-      <p>
-        Join a workspace, open a channel, and watch messages land over a
-        WebSocket. Saved to Postgres first, then delivered to everyone in the
-        room.
-      </p>
-      <div className="hero__cta">
-        <button type="button" className="btn btn--primary" onClick={onGetStarted}>
-          Get started free
-        </button>
-        <a className="btn btn--ghost" href={GITHUB_URL}>
-          <Icon name="github" />
-          View on GitHub
-        </a>
-      </div>
-      <div className="cmd">
-        <b>$</b> {INSTALL_CMD}
-        <button
-          type="button"
-          onClick={() => {
-            navigator.clipboard?.writeText(INSTALL_CMD);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1400);
-          }}
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </div>
+    <div className="note-anchor">
+      <form
+        className="note"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim()) savePendingRoomName(name.trim());
+          onGetStarted?.();
+        }}
+      >
+        <label htmlFor="room-name">Name your room</label>
+        <div className="note__row">
+          <input
+            id="room-name"
+            value={name}
+            maxLength={80}
+            placeholder="Saturday football"
+            autoComplete="off"
+            onChange={(e) => setName(e.target.value)}
+          />
+          <motion.button
+            type="submit"
+            className="note__go"
+            initial="rest"
+            whileHover="hover"
+            whileTap={reduceMotion ? undefined : PRESS}
+            variants={{ rest: { backgroundColor: "#1435e2" }, hover: { backgroundColor: "#0f2bc0" } }}
+            transition={PRESS_TRANSITION}
+          >
+            Create
+            <motion.svg
+              viewBox="0 0 16 16"
+              aria-hidden
+              variants={{ rest: { x: 0 }, hover: { x: reduceMotion ? 0 : 2 } }}
+              transition={PRESS_TRANSITION}
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </motion.svg>
+          </motion.button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function Hero({ onGetStarted }: HeroProps) {
+  return (
+    <section className="hero">
+      <motion.h1 className="hero__title" {...rise()}>
+        Temporary group chat.
+      </motion.h1>
+      <motion.div className="hero__art" {...rise(0.08)}>
+        <PixelBubble />
+        <RoomNote onGetStarted={onGetStarted} />
+      </motion.div>
+      <motion.div className="hero__facts" {...rise(0.14)}>
+        <p>Built for the conversation, not to record it.</p>
+      </motion.div>
     </section>
   );
 }

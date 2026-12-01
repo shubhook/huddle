@@ -111,7 +111,6 @@ const svg = await satori(
         color: ink,
       }}
     >
-      <span>Team chat that</span>
       <span
         style={{
           backgroundImage: "linear-gradient(180deg, #2965ec, #5c89f8)",
@@ -120,13 +119,14 @@ const svg = await satori(
           paddingBottom: 6,
         }}
       >
-        arrives as it's sent
+        Temporary
       </span>
+      <span>chat rooms</span>
     </div>
 
     <div style={{ display: "flex", flexDirection: "column", gap: 12, width: 520, marginTop: 40 }}>
-      <Bubble who="M" text="Is the fix deployed?" />
-      <Bubble who="" text="Live. Everyone in #eng just saw it." mine />
+      <Bubble who="M" text="flights are booked! we land friday at 10" />
+      <Bubble who="" text="nice. see you all in lisbon" mine />
     </div>
   </div>,
   { width: WIDTH, height: HEIGHT, fonts: [await geist(400), await geist(500), await geist(600)] },

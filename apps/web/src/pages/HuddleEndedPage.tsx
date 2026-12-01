@@ -1,4 +1,5 @@
 import { AccountLayout } from "@/components/account/AccountLayout";
+import { PressButton } from "@/components/account/PressButton";
 
 interface HuddleEndedPageProps {
   /** Signed-in users with an account go back to their workspaces. Everyone else goes home. */
@@ -13,12 +14,13 @@ interface HuddleEndedPageProps {
 export function HuddleEndedPage({ hasAccount, onContinue }: HuddleEndedPageProps) {
   return (
     <AccountLayout
+      roomIcon="close"
       title="This huddle has ended or never existed."
-      lede="Its channels and messages are gone for good. If someone sent you this link, ask them for a new one."
+      lede="There’s no conversation at this link. Ask the person who invited you for a new one."
     >
-      <button type="button" className="btn btn--primary" onClick={onContinue} autoFocus>
+      <PressButton type="button" className="btn btn--primary" onClick={onContinue} autoFocus>
         {hasAccount ? "Go to your workspaces" : "Back to Huddle"}
-      </button>
+      </PressButton>
     </AccountLayout>
   );
 }

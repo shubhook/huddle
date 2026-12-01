@@ -1,31 +1,48 @@
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
-import { LogoMark } from "@/components/ui/LogoMark";
-import { Icon } from "@/components/ui/Icon";
+import { PixelField } from "@/components/landing/PixelField";
+import { BrandLink } from "@/components/ui/BrandLink";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { startGithubLogin } from "@/lib/api";
+import { PRESS, PRESS_TRANSITION, rise } from "@/lib/motion";
 import "@/components/account/account.css";
+import "@/components/account/room-entry.css";
 
 interface AccountLayoutProps {
   title: string;
   lede: ReactNode;
   children: ReactNode;
+  roomIcon?: IconName;
 }
 
-/** Logo bar and a narrow sheet: the frame for sign-in, sign-up and setup screens. */
-export function AccountLayout({ title, lede, children }: AccountLayoutProps) {
+/**
+ * The frame for sign-in, sign-up and setup screens: the landing's blue page
+ * and pixel field, with the form on a white card shaped like a chat bubble.
+ */
+export function AccountLayout({ title, lede, children, roomIcon }: AccountLayoutProps) {
+  const heading = (
+    <>
+      <h1>{title}</h1>
+      <p className="lede">{lede}</p>
+    </>
+  );
+
   return (
     <div className="flow">
+      <PixelField />
       <header className="flow__top">
-        <a className="logo" href="#/" aria-label="Huddle home">
-          <LogoMark />
-          huddle
-        </a>
+        <BrandLink />
       </header>
-      <section className="sheet">
-        <h1>{title}</h1>
-        <p className="lede">{lede}</p>
+      <motion.section className={roomIcon ? "sheet room-entry" : "sheet"} {...rise(0.08)}>
+        {roomIcon ? (
+          <header className="room-entry__header">
+            <span className="room-entry__stamp"><Icon name={roomIcon} /></span>
+            {heading}
+          </header>
+        ) : heading}
         {children}
-      </section>
+      </motion.section>
     </div>
   );
 }
@@ -33,10 +50,16 @@ export function AccountLayout({ title, lede, children }: AccountLayoutProps) {
 export function GithubButton() {
   return (
     <>
-      <button type="button" className="gh" onClick={() => startGithubLogin()}>
+      <motion.button
+        type="button"
+        className="gh"
+        whileTap={PRESS}
+        transition={PRESS_TRANSITION}
+        onClick={() => startGithubLogin()}
+      >
         <Icon name="github" />
         Continue with GitHub
-      </button>
+      </motion.button>
       <div className="or">or</div>
     </>
   );

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { AccountLayout, FormError, GithubButton } from "@/components/account/AccountLayout";
+import { PressButton } from "@/components/account/PressButton";
 
 interface SignupPageProps {
   onSubmit: (values: { username: string; email: string; password: string }) => Promise<void>;
@@ -48,7 +49,7 @@ export function SignupPage({ onSubmit, onSignIn, error }: SignupPageProps) {
           <input
             type="email"
             name="email"
-            placeholder="you@studio.dev"
+            placeholder="you@example.com"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -70,9 +71,9 @@ export function SignupPage({ onSubmit, onSignIn, error }: SignupPageProps) {
           <small>At least 8 characters.</small>
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" type="submit" disabled={busy}>
+        <PressButton className="btn btn--primary" type="submit" disabled={busy}>
           {busy ? "Creating account…" : "Create account"}
-        </button>
+        </PressButton>
       </form>
       <p className="fine">
         Already have an account?{" "}
