@@ -12,8 +12,7 @@ body:has(.landing) {
 }
 
 .landing {
-  /* Blue theme. The landing redefines the shared tokens; the demo window and
-     the small UI cards reset them so they still read as the real app. */
+  /* Blue theme. The landing redefines the shared color tokens. */
   --page: #1435e2;
   --ink: #ffffff;
   --body: #e8eeff;
@@ -34,7 +33,7 @@ body:has(.landing) {
   background: var(--page);
   color: var(--body);
 
-  /* Pixel field behind the hero. It fades out before the steps begin. */
+  /* Pixel field behind the hero. It fades out below the first screen. */
   .field {
     position: absolute;
     inset: 0 0 auto;
@@ -136,10 +135,6 @@ body:has(.landing) {
       background: #eef3ff;
     }
 
-    .vis .l-btn:hover {
-      background: #1e40af;
-    }
-
     .l-link:hover,
     .foot__links a:hover {
       color: var(--ink);
@@ -202,8 +197,7 @@ body:has(.landing) {
     border-inline: 1px solid var(--line);
   }
 
-  .section,
-  .demo {
+  .section {
     position: relative;
     padding: 88px var(--l-pad);
     border-top: 1px solid var(--line);
@@ -211,9 +205,7 @@ body:has(.landing) {
   }
 
   .section::before,
-  .section::after,
-  .demo::before,
-  .demo::after {
+  .section::after {
     content: "";
     position: absolute;
     top: -5px;
@@ -225,13 +217,11 @@ body:has(.landing) {
     opacity: 0.55;
   }
 
-  .section::before,
-  .demo::before {
+  .section::before {
     left: -5px;
   }
 
-  .section::after,
-  .demo::after {
+  .section::after {
     right: -5px;
   }
 
@@ -298,331 +288,9 @@ body:has(.landing) {
     color: var(--muted);
   }
 
-  /* Demo */
-  .demo {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
-  .demo__frame {
-    display: flex;
-    flex-direction: column;
-    height: 640px;
-    border-radius: 0;
-    border: 1px solid #1e1e20;
-    background: var(--panel);
-    overflow: hidden;
-    animation: l-rise 700ms var(--l-ease-out) 180ms both;
-  }
-
-  .demo__bar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 7px;
-    height: 38px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--panel-line);
-    background: #080809;
-  }
-
-  .demo__bar i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #2a2a2e;
-  }
-
-  .demo__url {
-    margin: 0 auto;
-    padding: 3px 12px;
-    border-radius: 0;
-    background: var(--panel-3);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--panel-muted);
-  }
-
-  .demo__caption {
-    margin: 16px 0 0;
-    text-align: center;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  /* Light tokens again inside product UI. */
-  .demo__frame,
-  .vis {
-    --page: #fdfdfd;
-    --surface: #ffffff;
-    --surface-soft: #f7f7f7;
-    --ink: #242424;
-    --body: #3d3d3d;
-    --muted: #848484;
-    --muted-2: #6d6e70;
-    --line: #efefef;
-    --line-2: #e6e6e6;
-  }
-
-  .vis :focus-visible {
-    outline-color: var(--blue);
-  }
-
-  .vis .l-btn {
-    background: var(--blue);
-    color: #fff;
-  }
-
-  /* Steps */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 40px 0 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid var(--line);
-    border-radius: 0;
-    background: var(--surface);
-  }
-
-  .steps li {
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
-  }
-
-  .steps li + li {
-    border-left: 1px solid var(--line);
-  }
-
-  .steps__n {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .steps h3 {
-    margin-top: 14px;
-    font-family: var(--font-sans);
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .steps p {
-    margin: 4px 0 0;
-    font-size: 14.5px;
-    line-height: 1.5;
-    color: var(--muted-2);
-  }
-
-  .vis {
-    display: grid;
-    align-content: center;
-    gap: 12px;
-    min-height: 128px;
-    margin-top: 24px;
-    padding: 16px;
-    border-radius: 0;
-    background: var(--surface);
-    color: var(--ink);
-    box-sizing: border-box;
-  }
-
-  .vis > * {
-    min-width: 0;
-  }
-
-  .vis__line {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--ink);
-  }
-
-  .vis__url {
-    color: var(--muted);
-  }
-
-  /* Segmented control. All options share one width, so the thumb moves by
-     its own width times the index. */
-  .exp {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 3px;
-    border-radius: 0;
-    background: #ececec;
-  }
-
-  .exp__thumb {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / 4);
-    border-radius: 0;
-    background: var(--surface);
-    border: 1px solid var(--line-2);
-    box-sizing: border-box;
-    transform: translateX(calc(var(--i) * 100%));
-    transition: transform 220ms var(--l-ease-out);
-  }
-
-  .exp__opt {
-    position: relative;
-    height: 28px;
-    border: 0;
-    background: none;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted-2);
-    transition: color 150ms ease;
-  }
-
-  .exp__opt[aria-checked="true"] {
-    color: var(--ink);
-  }
-
-  .join {
-    display: flex;
-    gap: 8px;
-  }
-
-  .join input {
-    flex: 1;
-    min-width: 0;
-    height: 34px;
-    padding: 0 11px;
-    border: 1px solid var(--line-2);
-    border-radius: 0;
-    background: var(--surface);
-    font-size: 14px;
-    color: var(--ink);
-  }
-
-  .join input:focus {
-    outline: none;
-    border-color: #2563eb80;
-    box-shadow: 0 0 0 3px #2563eb1a;
-  }
-
-  .joined {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 34px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--ink);
-  }
-
-  .joined .icon {
-    color: var(--success);
-  }
-
-  /* Hold to end. A red copy of the label sits on top, clipped away. Holding
-     uncovers it slowly and linearly; letting go snaps it back. */
-  .hold {
-    position: relative;
-    width: 100%;
-    height: 38px;
-    overflow: hidden;
-    border: 1px solid var(--line-2);
-    border-radius: 0;
-    background: var(--surface);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--danger);
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-    transition: transform 160ms var(--l-ease-out);
-  }
-
-  .hold[data-state="holding"] {
-    transform: scale(0.97);
-  }
-
-  .hold[data-state="ended"] {
-    color: var(--muted-2);
-  }
-
-  .hold__fill {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: var(--danger);
-    color: #fff;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 200ms var(--l-ease-out);
-  }
-
-  .hold[data-state="holding"] .hold__fill {
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 1400ms linear;
-  }
-
   /* Text that replaces other text: a short blur hides the swap. */
   .swap {
     animation: l-swap 220ms var(--l-ease-out);
-  }
-
-  /* Compare */
-  .compare {
-    margin-top: 40px;
-    overflow-x: auto;
-  }
-
-  .compare table {
-    width: 100%;
-    min-width: 560px;
-    border-collapse: collapse;
-    font-size: 14.5px;
-  }
-
-  .compare th,
-  .compare td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-    text-align: left;
-    font-weight: 400;
-  }
-
-  .compare thead th {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
-  }
-
-  .compare tbody th {
-    padding-left: 0;
-    color: var(--muted-2);
-  }
-
-  .compare td {
-    color: var(--muted-2);
-  }
-
-  .compare th:nth-child(2),
-  .compare td:nth-child(2) {
-    background: var(--surface-soft);
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .compare thead th:nth-child(2) {
-    border-radius: 0;
-  }
-
-  .compare tbody tr:last-child td:nth-child(2) {
-    border-radius: 0;
-  }
-
-  .compare tbody tr:last-child > * {
-    border-bottom: 0;
   }
 
   /* Closing */
@@ -690,7 +358,6 @@ body:has(.landing) {
 
   @media (prefers-reduced-motion: reduce) {
     .rise,
-    .demo__frame,
     .swap {
       animation-name: l-fade;
     }
@@ -699,27 +366,11 @@ body:has(.landing) {
       transform: none;
     }
 
-    .exp__thumb,
-    .hold,
     .l-btn {
       transition-property: none;
     }
   }
 
-  @media (max-width: 860px) {
-    .steps {
-      grid-template-columns: 1fr;
-    }
-
-    .steps li + li {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .demo__frame {
-      height: 560px;
-    }
-  }
 
   @media (max-width: 560px) {
     .hero {
@@ -730,20 +381,6 @@ body:has(.landing) {
     .section {
       padding-top: 64px;
       padding-bottom: 64px;
-    }
-
-    .demo {
-      padding-inline: 12px;
-    }
-
-    .compare table {
-      min-width: 0;
-      font-size: 13.5px;
-    }
-
-    .compare th,
-    .compare td {
-      padding: 12px 8px;
     }
 
     .foot__in {

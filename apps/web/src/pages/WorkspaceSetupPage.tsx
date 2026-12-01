@@ -9,6 +9,7 @@ import {
   WORKSPACE_LIFETIMES,
   type WorkspaceLifetime,
 } from "@/lib/api";
+import { clearPendingRoomName, readPendingRoomName } from "@/lib/pendingRoom";
 
 /** What the "Ends after" choice means once created, for the invite step. */
 function lifetimeNote(expiresIn: WorkspaceLifetime): string {
@@ -24,7 +25,8 @@ interface WorkspaceSetupPageProps {
 
 /** Name a workspace, then share its invite link. */
 export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
-  const [name, setName] = useState("");
+  // A name typed on the landing page before sign-up, if there was one.
+  const [name, setName] = useState(readPendingRoomName);
   // Huddles are temporary by default. Never is still one click away.
   const [expiresIn, setExpiresIn] = useState<WorkspaceLifetime>("24h");
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,7 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
     setError(undefined);
     try {
       const { workspaceId } = await createWorkspace(trimmed, expiresIn);
+      clearPendingRoomName();
       setCreated({ id: workspaceId, name: trimmed, expiresIn });
       createInvite(workspaceId)
         .then(({ token }) => setInviteUrl(`${window.location.origin}/#/join/${token}`))
