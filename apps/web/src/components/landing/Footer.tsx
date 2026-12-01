@@ -22,6 +22,9 @@ export function Footer({ onOpenApp }: FooterProps) {
           >
             Sign in
           </a>
+          <a href="https://github.com/shubhook/huddle" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
           <span>© 2026</span>
         </nav>
       </div>
