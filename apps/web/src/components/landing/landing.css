@@ -91,7 +91,7 @@ body:has(.landing) {
     height: 42px;
     padding: 0 18px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 0;
     background: #fff;
     color: #1435e2;
     font-size: 15px;
@@ -110,14 +110,14 @@ body:has(.landing) {
     height: 48px;
     padding: 0 24px;
     font-size: 16px;
-    border-radius: 12px;
+    border-radius: 0;
   }
 
   .l-btn--sm {
     height: 34px;
     padding: 0 13px;
     font-size: 14px;
-    border-radius: 8px;
+    border-radius: 0;
   }
 
   .l-link {
@@ -308,7 +308,7 @@ body:has(.landing) {
     display: flex;
     flex-direction: column;
     height: 640px;
-    border-radius: 12px;
+    border-radius: 0;
     border: 1px solid #1e1e20;
     background: var(--panel);
     overflow: hidden;
@@ -336,7 +336,7 @@ body:has(.landing) {
   .demo__url {
     margin: 0 auto;
     padding: 3px 12px;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--panel-3);
     font-family: var(--font-mono);
     font-size: 12px;
@@ -381,7 +381,7 @@ body:has(.landing) {
     padding: 0;
     list-style: none;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 0;
     background: var(--surface);
   }
 
@@ -423,7 +423,7 @@ body:has(.landing) {
     min-height: 128px;
     margin-top: 24px;
     padding: 16px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--surface);
     color: var(--ink);
     box-sizing: border-box;
@@ -452,7 +452,7 @@ body:has(.landing) {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     padding: 3px;
-    border-radius: 9px;
+    border-radius: 0;
     background: #ececec;
   }
 
@@ -462,7 +462,7 @@ body:has(.landing) {
     bottom: 3px;
     left: 3px;
     width: calc((100% - 6px) / 4);
-    border-radius: 7px;
+    border-radius: 0;
     background: var(--surface);
     border: 1px solid var(--line-2);
     box-sizing: border-box;
@@ -496,7 +496,7 @@ body:has(.landing) {
     height: 34px;
     padding: 0 11px;
     border: 1px solid var(--line-2);
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--surface);
     font-size: 14px;
     color: var(--ink);
@@ -530,7 +530,7 @@ body:has(.landing) {
     height: 38px;
     overflow: hidden;
     border: 1px solid var(--line-2);
-    border-radius: 9px;
+    border-radius: 0;
     background: var(--surface);
     font-size: 14px;
     font-weight: 500;
@@ -614,11 +614,11 @@ body:has(.landing) {
   }
 
   .compare thead th:nth-child(2) {
-    border-radius: 10px 10px 0 0;
+    border-radius: 0;
   }
 
   .compare tbody tr:last-child td:nth-child(2) {
-    border-radius: 0 0 10px 10px;
+    border-radius: 0;
   }
 
   .compare tbody tr:last-child > * {
