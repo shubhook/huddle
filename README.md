@@ -1,23 +1,21 @@
 # Huddle
 
-Live chat that does not last. You start a workspace, share a link, and messages show up as they are sent. When the owner ends it, or it reaches its expiry, the workspace and every message in it are deleted for good.
+Temporary group chat. Name a huddle, choose how long it lasts, and share an invite link. Guests can join with just a display name. When the huddle ends, its channels and messages are permanently deleted.
+
+[Open Huddle](https://chatonhuddle.vercel.app)
+
+![Huddle’s blue landing page with the room-name field and Create button](./docs/readme-hero.png)
 
 I built this to learn WebSockets. The rest of the app exists so that socket has somewhere real to live.
 
-![Huddle landing and live chat demo](./docs/readme-hero.png)
+## How a huddle works
 
-Live: [chatonhuddle.vercel.app](https://chatonhuddle.vercel.app). Web on Vercel, API on Coolify, Postgres on Supabase. How that is wired: [deploy](./docs/deploy.md).
+1. **Create a huddle.** The host signs in or creates an account. The web form starts at 24 hours and also offers 1 hour, 7 days, or no automatic expiry.
+2. **Share the invite.** Copy the link and send it to the group. Each guest picks a display name unique within the workspace. People with accounts can join with those instead. An invite lasts up to seven days and stops working when the workspace ends.
+3. **Chat in channels.** Everyone starts with access to `#general`. The client loads message history over HTTP and receives new messages over WebSocket. The sidebar shows connection status, and the client reconnects after a dropped connection.
+4. **End the huddle.** The owner can end it early from the workspace sidebar. Ending or expiry deletes its data and ends its guests’ sessions. Old and unknown invite links show the same ended screen.
 
-## Features
-
-- Email and password accounts, optional GitHub OAuth, or join by link as a guest with only a name
-- Workspaces that end after 1 hour, 24 hours, 7 days, or when the owner ends them. Ending deletes everything
-- Channels the owner can end on their own, and invite links that expire with the workspace
-- Message history over REST, live chat over WebSocket
-- Acks, reconnect with backoff, and a session that can actually be revoked
-- Redis pub/sub when you run more than one API process. Without it, each process talks only to its own sockets
-
-Not built: presence, typing, and DMs in the UI. The REST DM endpoints exist. The socket answers `not_supported`.
+The chat dashboard supports light and dark themes, a mobile channel drawer, and keyboard navigation. The room form and chat controls respect the system’s reduced-motion setting.
 
 ## Stack
 
@@ -27,7 +25,7 @@ Not built: presence, typing, and DMs in the UI. The REST DM endpoints exist. The
 | API | Express 5 |
 | Realtime | `ws` on the same HTTP server |
 | Database | PostgreSQL via Prisma |
-| Frontend | React 19 + Tailwind v4 |
+| Frontend | React 19, Tailwind CSS v4, Motion |
 | Local infra | Docker Compose (Postgres, Redis, optional API image) |
 
 ## Quick start
@@ -73,7 +71,3 @@ docs/              setup and how each piece works
 - [Security](./docs/security.md)
 
 Package notes: [`apps/server`](./apps/server/README.md), [`apps/web`](./apps/web/README.md).
-
-## Status
-
-Work in progress. The socket has validation, acks, reconnect, heartbeats, and Redis fan-out. Next is presence and DMs over the socket.
