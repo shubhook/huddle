@@ -1,0 +1,147 @@
+.app-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--panel-line-2);
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
+  background: var(--panel-2);
+  color: var(--panel-copy);
+}
+
+.app-dialog::backdrop {
+  background: rgb(8 14 42 / 68%);
+}
+
+.app-dialog__body {
+  padding: clamp(20px, 5vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+.app-dialog h2 {
+  margin: 0;
+  color: var(--accent-ink);
+  font: 400 28px/1.1 var(--app-pixel);
+}
+
+.app-dialog p {
+  margin: 12px 0 0;
+  color: var(--panel-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.app-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-line);
+}
+
+.app-dialog__button,
+.app-dialog__link button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--panel-line-2);
+  background: transparent;
+  color: var(--strong);
+  font: 400 15px var(--app-pixel);
+}
+
+.app-dialog__button--primary,
+.app-dialog__link button {
+  border-color: transparent;
+  background: var(--accent);
+  color: white;
+}
+
+.app-dialog__button--danger {
+  border-color: transparent;
+  background: #b3261e;
+  color: white;
+}
+
+.app-dialog button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-dialog button:hover:enabled {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+
+.app-dialog__field {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.app-dialog__field span {
+  font: 400 14px var(--app-pixel);
+}
+
+.app-dialog__field input {
+  width: 100%;
+  height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--panel-line-2);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--strong);
+  font: inherit;
+  font-size: 16px;
+}
+
+.app-dialog__field input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.app-dialog__field small,
+.app-dialog .app-dialog__hint {
+  color: var(--panel-muted);
+  font-size: 13px;
+}
+
+.app-dialog .app-dialog__error {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--danger);
+  color: var(--strong);
+}
+
+.app-dialog__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--panel-line-2);
+  background: var(--panel);
+}
+
+.app-dialog__link span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 13px var(--font-mono);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app-dialog button {
+    transition: transform 150ms ease;
+  }
+
+  .app-dialog button:hover:enabled {
+    transform: translateY(-1px);
+  }
+}
