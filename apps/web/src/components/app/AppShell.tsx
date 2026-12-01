@@ -1,5 +1,6 @@
 import { ChatLayout } from "@/components/app/ChatLayout";
 import { MessageSkeleton } from "@/components/app/MessageFeed";
+import { LogoMark } from "@/components/ui/LogoMark";
 import { useTheme } from "@/components/app/useTheme";
 
 /** Channel name widths, fixed so the placeholder does not jump between renders. */
@@ -18,6 +19,7 @@ export function AppShell() {
       theme={theme}
       rail={
         <nav className="rail" aria-hidden>
+          <div className="rail__brand"><LogoMark on="blue" /></div>
           <span className="skel__bone skel__bone--tile" />
         </nav>
       }

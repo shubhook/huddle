@@ -1,4 +1,5 @@
 import { initials } from "@/components/app/format";
+import { LogoMark } from "@/components/ui/LogoMark";
 import { Icon } from "@/components/ui/Icon";
 
 interface WorkspaceRailProps {
@@ -20,6 +21,7 @@ export function WorkspaceRail({
 }: WorkspaceRailProps) {
   return (
     <nav className="rail" aria-label="Workspaces">
+      <div className="rail__brand"><LogoMark on="blue" /></div>
       {workspaces.map((workspace) => (
         <button
           key={workspace.id}
