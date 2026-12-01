@@ -38,8 +38,8 @@ export function PixelField() {
     const pointer = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
 
     const resize = () => {
-      cols = Math.ceil(box.clientWidth / CELL);
-      rows = Math.ceil(box.clientHeight / CELL);
+      cols = Math.max(1, Math.ceil(box.clientWidth / CELL));
+      rows = Math.max(1, Math.ceil(box.clientHeight / CELL));
       canvas.width = cols;
       canvas.height = rows;
       canvas.style.width = `${cols * CELL}px`;
