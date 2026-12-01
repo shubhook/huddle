@@ -1,7 +1,34 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { displayNameKey } from "@huddle/protocol";
 import { prisma } from "../db";
 import { findUsableInvite, isExpired } from "./invite.service";
+import { startSession } from "./session.service";
+
+function hashCode(code: string) {
+    return createHash("sha256").update(code).digest("hex");
+}
+
+export async function replaceGuestCode(userId: string) {
+    const code = randomBytes(24).toString("base64url");
+    const result = await prisma.user.updateMany({
+        where: { id: userId, isGuest: true, guestWorkspaceId: { not: null } },
+        data: { guestRecoveryHash: hashCode(code) },
+    });
+    return result.count ? code : null;
+}
+
+export async function recoverGuest(code: string, userAgent?: string) {
+    return prisma.$transaction(async (tx) => {
+        const [guest] = await tx.$queryRaw<{ id: string; workspaceId: string; expiresAt: Date | null }[]>`
+            SELECT u.id, w.id AS "workspaceId", w."expiresAt"
+            FROM "User" u JOIN "Workspace" w ON w.id = u."guestWorkspaceId"
+            JOIN "WorkspaceMember" m ON m."userId" = u.id AND m."workspaceId" = w.id
+            WHERE u."isGuest" AND u."guestRecoveryHash" = ${hashCode(code)} FOR SHARE`;
+        if (!guest || isExpired(guest.expiresAt)) return null;
+        const token = await startSession(guest.id, userAgent, { client: tx, workspaceExpiry: guest.expiresAt });
+        return { workspaceId: guest.workspaceId, token };
+    });
+}
 
 export type GuestJoinError = "gone" | "name_taken";
 
@@ -19,12 +46,12 @@ function guestUsername(): string {
 
 /**
  * Creates a guest for the workspace behind the invite: a user with no email or password,
- * a member of the workspace and all its channels. The caller starts the session.
+ * a member of the workspace and all its channels.
  *
  * The name must be free among the workspace's guests (enforced by a unique index) and
  * among its registered members' usernames (checked here, inside the same transaction).
  */
-export async function joinAsGuest(token: unknown, displayName: string) {
+export async function joinAsGuest(token: unknown, displayName: string, userAgent?: string) {
     const invite = await findUsableInvite(token);
     if (!invite) throw new GuestJoinFailure("gone");
 
@@ -45,6 +72,7 @@ export async function joinAsGuest(token: unknown, displayName: string) {
             });
             if (clash) throw new GuestJoinFailure("name_taken");
 
+            const recoveryCode = randomBytes(24).toString("base64url");
             const user = await tx.user.create({
                 data: {
                     username: guestUsername(),
@@ -52,6 +80,7 @@ export async function joinAsGuest(token: unknown, displayName: string) {
                     guestWorkspaceId: workspaceId,
                     displayName,
                     guestNameKey: nameKey,
+                    guestRecoveryHash: hashCode(recoveryCode),
                 },
             });
 
@@ -62,7 +91,8 @@ export async function joinAsGuest(token: unknown, displayName: string) {
                 data: channels.map((channel) => ({ userId: user.id, channelId: channel.id })),
             });
 
-            return { userId: user.id, workspaceId, channelIds: channels.map((channel) => channel.id) };
+            const sessionToken = await startSession(user.id, userAgent, { client: tx, workspaceExpiry: workspace.expiresAt });
+            return { workspaceId, recoveryCode, sessionToken };
         });
     } catch (e) {
         // Two guests picking the same name at once: the unique index lets one through.

@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/async-handler";
 import { byIp, HOUR, MINUTE, rateLimit } from "../utils/rate-limit";
-import { joinAsGuestHandler, previewInvite } from "../controllers/invite.controller";
+import { requireAuth } from "../utils/auth";
+import { joinAsGuestHandler, previewInvite, recoverGuestHandler, replaceGuestCodeHandler } from "../controllers/invite.controller";
 
 export const inviteRouter = Router();
 
@@ -17,4 +18,10 @@ inviteRouter.post(
     '/invites/:token/guest',
     rateLimit({ name: "guest-join-ip", windowMs: HOUR, max: 10, key: byIp }),
     asyncHandler(joinAsGuestHandler),
+);
+
+inviteRouter.post('/guest/recovery-code', requireAuth, asyncHandler(replaceGuestCodeHandler));
+inviteRouter.post('/guest/recover',
+    rateLimit({ name: "guest-recovery-ip", windowMs: HOUR, max: 30, key: byIp }),
+    asyncHandler(recoverGuestHandler),
 );

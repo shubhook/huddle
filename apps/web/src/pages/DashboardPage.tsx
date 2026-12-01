@@ -34,6 +34,7 @@ import {
   getWorkspace,
   markChannelRead,
   removeAvatar,
+  replaceGuestCode,
   uploadAvatar,
   type WorkspaceSummary,
 } from "@/lib/api";
@@ -1116,11 +1117,11 @@ export function DashboardPage({
             workspaceName={workspaceName}
             role={role}
             channelCount={channels.length}
+            onReplaceGuestCode={isGuest ? replaceGuestCode : undefined}
             onSignOut={() => {
-              // A guest has no password, so signing out is the last time they see this workspace.
               if (
                 isGuest &&
-                !window.confirm("You're a guest. After signing out you can't get back into this huddle. Sign out?")
+                !window.confirm("You'll need your guest recovery code to return. Sign out?")
               ) {
                 return;
               }

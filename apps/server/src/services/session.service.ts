@@ -11,16 +11,20 @@ export class SessionInactiveError extends Error {
 }
 
 /** Creates the session row and returns the JWT that points at it. */
-export async function startSession(userId: string, userAgent?: string): Promise<string> {
-    const session = await prisma.session.create({
+export async function startSession(userId: string, userAgent?: string, options: {
+    client?: Pick<typeof prisma, "session">;
+    workspaceExpiry?: Date | null;
+} = {}): Promise<string> {
+    const expiresAt = new Date(Math.min(Date.now() + TOKEN_TTL_SECONDS * 1000, options.workspaceExpiry?.getTime() ?? Infinity));
+    const session = await (options.client ?? prisma).session.create({
         data: {
             userId,
-            expiresAt: new Date(Date.now() + TOKEN_TTL_SECONDS * 1000),
+            expiresAt,
             userAgent: userAgent?.slice(0, 255),
         },
     });
 
-    return signToken({ userId, sid: session.id });
+    return signToken({ userId, sid: session.id, exp: Math.floor(expiresAt.getTime() / 1000) });
 }
 
 /**

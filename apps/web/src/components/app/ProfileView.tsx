@@ -19,6 +19,7 @@ interface ProfileViewProps {
   workspaceName?: string;
   role?: string;
   channelCount?: number;
+  onReplaceGuestCode?: () => Promise<string>;
   onSignOut?: () => void;
 }
 
@@ -38,19 +39,21 @@ export function ProfileView({
   workspaceName,
   role,
   channelCount,
+  onReplaceGuestCode,
   onSignOut,
 }: ProfileViewProps) {
+  const [code, setCode] = useState<string>();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [photoError, setPhotoError] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
-    setPhotoError(undefined);
+    setActionError(undefined);
     try {
       await action();
     } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : "Could not update your photo.");
+      setActionError(error instanceof Error ? error.message : "Could not update your profile.");
     } finally {
       setBusy(false);
     }
@@ -66,6 +69,20 @@ export function ProfileView({
             <p>{email ?? "Guest in this workspace"}</p>
           </div>
         </header>
+
+        {onReplaceGuestCode && (
+          <section className="profile-page__section">
+            <h3>Guest recovery code</h3>
+            <p>Save a private code to return as this guest. Generating a new code replaces the previous one.</p>
+            <div className="profile-page__actions">
+              <button type="button" disabled={busy}
+                onClick={() => run(async () => setCode(await onReplaceGuestCode()))}>
+                Generate new code
+              </button>
+              {code && <input aria-label="Guest recovery code" readOnly value={code} onFocus={(event) => event.target.select()} />}
+            </div>
+          </section>
+        )}
 
         {onAvatarUpload && (
           <section className="profile-page__section">
@@ -95,9 +112,10 @@ export function ProfileView({
                 }}
               />
             </div>
-            {photoError && <p className="profile-page__error" role="alert">{photoError}</p>}
           </section>
         )}
+
+        {actionError && <p className="profile-page__error" role="alert">{actionError}</p>}
 
         <section className="profile-page__section">
           <h3 id="profile-theme">Appearance</h3>
@@ -129,7 +147,7 @@ export function ProfileView({
 
         {(onSignOut || email === null) && (
           <footer className="profile-page__session">
-            {email === null && <p>Signing out ends your guest access for good.</p>}
+            {email === null && <p>Save your recovery code before signing out.</p>}
             {onSignOut && <button type="button" onClick={onSignOut}>Sign out</button>}
           </footer>
         )}

@@ -104,11 +104,10 @@ export function App() {
   useEffect(
     () =>
       onSessionEnded(() => {
-        // A guest's session only ends when their workspace does, so show that, not sign-in.
         const wasGuest = cachedUser()?.isGuest === true;
         clearCache();
         setCurrentUser(null);
-        if (wasGuest) navigateTo("/ended", { replace: true });
+        if (wasGuest) navigateTo("/join", { replace: true });
       }),
     [],
   );

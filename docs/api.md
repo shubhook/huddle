@@ -46,7 +46,9 @@ Signup body: `{ username, email, password }`. Sign-in body: `{ email, password }
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
 | GET | `/invites/:token` | no | `{ workspaceId, workspaceName, expiresAt }`. 60 / min / IP |
-| POST | `/invites/:token/guest` | no | `{ displayName }`. Creates a guest and sets the session cookie. `201 { workspaceId }`, `400 invalid_name`, `409 name_taken`, `409 signed_in`. 10 / hour / IP |
+| POST | `/invites/:token/guest` | no | `{ displayName }`. Creates a guest and sets the session cookie. `201 { workspaceId, recoveryCode }`, `400 invalid_name`, `409 name_taken`, `409 signed_in`. 10 / hour / IP |
+| POST | `/guest/recover` | no | `{ code }`. Opens a session for the same guest. Returns `{ workspaceId }`. 30 / hour / IP |
+| POST | `/guest/recovery-code` | guest | Returns `{ recoveryCode }` and invalidates the previous code |
 
 Every invite that no longer works (unknown, revoked, expired, or its workspace ended or expired) gets the same answer from all three join routes: `404 { "status": "gone", "message": "This huddle has ended or never existed." }`. See [temporary workspaces](./temporary.md).
 

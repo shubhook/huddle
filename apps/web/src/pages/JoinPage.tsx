@@ -11,6 +11,7 @@ import {
   type InvitePreview,
   isGone,
   joinAsGuest,
+  recoverGuest,
 } from "@/lib/api";
 import { inviteCodeFromHash } from "@/lib/hashRoute";
 import { HuddleEndedPage } from "@/pages/HuddleEndedPage";
@@ -48,12 +49,31 @@ type Load = { kind: "loading" } | { kind: "failed" } | InvitePreview;
 
 export function JoinPage(props: JoinPageProps) {
   const token = inviteCodeFromHash();
-  if (!token) return <PasteInvite />;
+  if (!token) return <PasteInvite recover={props.currentUser ? undefined : props.onGuestJoined} />;
   return <JoinInvite {...props} token={token} />;
 }
 
 /** No token in the URL: ask for the link, then open it. */
-function PasteInvite() {
+function PasteInvite({ recover }: { recover?: JoinPageProps["onGuestJoined"] }) {
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function handleRecovery(event: FormEvent) {
+    event.preventDefault();
+    if (!recover) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const guest = await recoverGuest(code.trim());
+      await recover(guest.workspaceId);
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Could not restore access. Try again."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const [invite, setInvite] = useState("");
 
   function handleSubmit(event: FormEvent) {
@@ -83,6 +103,16 @@ function PasteInvite() {
           Open invite
         </PressButton>
       </form>
+      {recover && (
+        <form onSubmit={handleRecovery}>
+          <label className="f">
+            Guest recovery code
+            <input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} required />
+          </label>
+          <FormError message={error} />
+          <PressButton type="submit" className="btn btn--primary" disabled={busy || !code.trim()}>Return as guest</PressButton>
+        </form>
+      )}
     </AccountLayout>
   );
 }
@@ -102,6 +132,7 @@ function JoinInvite({
   const [gone, setGone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [joined, setJoined] = useState<Awaited<ReturnType<typeof joinAsGuest>>>();
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -155,6 +186,23 @@ function JoinInvite({
     }
   }
 
+  if (joined) {
+    return (
+      <AccountLayout roomIcon="join" title="Save your guest recovery code" lede="Keep this code private. Anyone with it can return as you while this huddle is open.">
+        <label className="f">
+          Recovery code
+          <input readOnly value={joined.recoveryCode} onFocus={(e) => e.target.select()} />
+          <small>Use it on the sign-in page after signing out or switching devices.</small>
+        </label>
+        <FormError message={error} />
+        <PressButton type="button" className="btn btn--primary" disabled={busy}
+          onClick={() => attempt(() => onGuestJoined(joined.workspaceId), "Could not open the workspace.")}>
+          Open {workspaceName}
+        </PressButton>
+      </AccountLayout>
+    );
+  }
+
   if (currentUser && memberOf.includes(workspaceId)) {
     return (
       <AccountLayout roomIcon="check" title={workspaceName} lede="You’re already in this huddle.">
@@ -170,7 +218,7 @@ function JoinInvite({
       <AccountLayout
         roomIcon="join"
         title={`Join ${workspaceName}`}
-        lede="You’re a guest in another huddle. Leaving it ends your access to that conversation."
+        lede="You’re a guest in another huddle. Save your recovery code from Profile before leaving if you want to return."
       >
         <FormError message={error} />
         <PressButton
@@ -209,8 +257,7 @@ function JoinInvite({
     if (!cleaned || tooLong) return;
     await attempt(async () => {
       try {
-        const joined = await joinAsGuest(token, cleaned);
-        await onGuestJoined(joined.workspaceId);
+        setJoined(await joinAsGuest(token, cleaned));
       } catch (err) {
         const code = apiErrorCode(err);
         if (code === "name_taken") throw new Error("Someone in this huddle already uses that name. Try another.");
@@ -248,7 +295,10 @@ function JoinInvite({
           {busy ? "Joining…" : "Join as a guest"}
         </PressButton>
       </form>
-      <p className="room-entry__note">Guest access ends when you sign out or after 7 days.</p>
+      <p className="room-entry__note">You’ll get a private recovery code when you join.</p>
+      <p className="fine">
+        <a href="#/join">Return with a guest recovery code</a>
+      </p>
       <p className="fine">
         <button type="button" onClick={onSignIn}>
           Join with your account
