@@ -1,13 +1,10 @@
 import { useEffect, useRef } from "react";
 
 import { Closing } from "@/components/landing/Closing";
-import { Compare } from "@/components/landing/Compare";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
-import { LiveDemo } from "@/components/landing/LiveDemo";
 import { Navbar } from "@/components/landing/Navbar";
 import { PixelField } from "@/components/landing/PixelField";
-import { Steps } from "@/components/landing/Steps";
 import "@/components/landing/landing.css";
 
 interface LandingPageProps {
@@ -45,21 +42,6 @@ export function LandingPage({ onOpenApp, onGetStarted }: LandingPageProps) {
       <main className="rails">
         <Hero onGetStarted={onGetStarted} />
 
-        <section className="demo" id="demo">
-          <div className="demo__frame">
-            <div className="demo__bar">
-              <i />
-              <i />
-              <i />
-              <span className="demo__url">huddle.app/lisbon-trip/general</span>
-            </div>
-            <LiveDemo />
-          </div>
-          <p className="demo__caption">Try it. Type a message.</p>
-        </section>
-
-        <Steps />
-        <Compare />
         <Closing onGetStarted={onGetStarted} />
       </main>
       <Footer onOpenApp={onOpenApp} />
