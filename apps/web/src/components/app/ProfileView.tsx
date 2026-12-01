@@ -16,6 +16,7 @@ interface ProfileViewProps {
   workspaceName?: string;
   role?: string;
   channelCount?: number;
+  onReplaceGuestCode?: () => Promise<string>;
   onSignOut?: () => void;
 }
 
@@ -35,8 +36,10 @@ export function ProfileView({
   workspaceName,
   role,
   channelCount,
+  onReplaceGuestCode,
   onSignOut,
 }: ProfileViewProps) {
+  const [code, setCode] = useState<string>();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string>();
@@ -73,7 +76,16 @@ export function ProfileView({
           {email === null ? (
             <div className="rowline">
               <strong>Guest</strong>
-              <span>No account. Signing out ends your access for good.</span>
+              {onReplaceGuestCode && (
+                <div>
+                  <p>Save a private recovery code to return as this guest. A new code replaces the previous one.</p>
+                  <button className="btn-quiet" disabled={busy}
+                    onClick={() => run(async () => setCode(await onReplaceGuestCode()))}>
+                    Generate new code
+                  </button>
+                  {code && <input aria-label="Guest recovery code" readOnly value={code} onFocus={(e) => e.target.select()} />}
+                </div>
+              )}
             </div>
           ) : (
             <div className="rowline">

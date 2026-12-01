@@ -50,7 +50,7 @@ The production build must pass `env: "BUN_PUBLIC_*"` to `Bun.build`. Without it 
 
 Incoming `new_message` and REST history merge by id, newest copy wins, sorted by `createdAt` then id. The composer still accepts input when the socket is down. The send just does not leave the machine.
 
-Connection status is the badge in the sidebar (`connecting` / `connected` / `disconnected`). Close code 4401, or a reconnect that gets 401 from `/auth/me`, clears the session and the app sends you to sign-in (guests go to the ended screen instead). Close code 4410 clears the guest's session and shows the ended screen.
+Connection status is the badge in the sidebar (`connecting` / `connected` / `disconnected`). Close code 4401, or a reconnect that gets 401 from `/auth/me`, clears the session and the app sends you to sign-in (guests go to guest recovery instead). Close code 4410 clears the guest's session and shows the ended screen.
 
 ## Screens that are not the dashboard
 

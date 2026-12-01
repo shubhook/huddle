@@ -13,10 +13,9 @@ export const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
 /** Tokens issued before sessions existed have no sid, so every field is optional on the way in. */
 export type VerifiedToken = Partial<tokenPayload> & { exp?: number };
 
-export function signToken(payload: tokenPayload): string {
+export function signToken(payload: tokenPayload & { exp: number }): string {
     return jwt.sign(payload, env.JwtSecret, {
         algorithm: "HS256",
-        expiresIn: TOKEN_TTL_SECONDS,
     });
 }
 

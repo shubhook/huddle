@@ -33,6 +33,7 @@ model User {
   displayName            String?
   /// Lowercased display name, so two guests in one workspace cannot pick the same name.
   guestNameKey           String?
+  guestRecoveryHash      String?         @unique
 
   guestWorkspace         Workspace?      @relation("WorkspaceGuests", fields: [guestWorkspaceId], references: [id], onDelete: SetNull)
   workspaces             WorkspaceMember[]

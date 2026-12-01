@@ -250,3 +250,35 @@ test("a guest's socket gets workspace_ended, then closes with 4410", async () =>
     await Bun.sleep(100);
     expect(ownerSocket.isOpen).toBe(true);
 });
+
+test("guest recovery survives invite and session expiry and stops at workspace expiry", async () => {
+    const owner = await makeUser();
+    const { workspaceId, token } = await workspaceWithInvite(owner);
+    const guest = await joinAsGuest(token, "Returning guest");
+    const identity = await prisma.user.findFirstOrThrow({ where: { guestWorkspaceId: workspaceId } });
+    const workspace = await prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
+    const session = await prisma.session.findFirstOrThrow({ where: { userId: identity.id } });
+    expect(workspace.expiresAt).toEqual(session.expiresAt);
+
+    const recover = (code: unknown, cookie?: string) =>
+        call(server, "/guest/recover", { method: "POST", body: { code }, cookie });
+    expect((await recover(guest.body.recoveryCode, owner.cookie)).status).toBe(409);
+    const replacement = await call<{ recoveryCode: string }>(server, "/guest/recovery-code", {
+        method: "POST", cookie: guest.cookie,
+    });
+    expect(replacement.status).toBe(200);
+    expect((await recover(guest.body.recoveryCode)).status).toBe(404);
+
+    await prisma.workspace.update({ where: { id: workspaceId }, data: { expiresAt: null } });
+    await prisma.workspaceInvites.deleteMany({ where: { workspaceId } });
+    await prisma.session.update({ where: { id: session.id }, data: { expiresAt: new Date(0) } });
+
+    const resumed = await recover(replacement.body.recoveryCode, guest.cookie);
+    expect(resumed.status).toBe(200);
+    expect(resumed.body.workspaceId).toBe(workspaceId);
+    const me = await call<{ user: { id: string } }>(server, "/auth/me", { cookie: cookieFrom(resumed.setCookie) });
+    expect(me.body.user.id).toBe(identity.id);
+
+    await prisma.workspace.update({ where: { id: workspaceId }, data: { expiresAt: new Date(0) } });
+    expect((await recover(replacement.body.recoveryCode)).status).toBe(404);
+});

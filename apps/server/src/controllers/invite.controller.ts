@@ -2,10 +2,10 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { guestDisplayName } from "@huddle/protocol";
 import { findUsableInvite, GONE_BODY } from "../services/invite.service";
-import { GuestJoinFailure, joinAsGuest } from "../services/guest.service";
-import { findActiveSession, startSession } from "../services/session.service";
+import { GuestJoinFailure, joinAsGuest, recoverGuest, replaceGuestCode } from "../services/guest.service";
+import { findActiveSession } from "../services/session.service";
 import { AUTH_COOKIE, setAuthCookie } from "../utils/cookies";
-import { verifyToken } from "../utils/token";
+import { isTokenError, verifyToken } from "../utils/token";
 
 /**
  * What an invite link opens, for the join screen. Needs no account: anyone holding the
@@ -40,7 +40,8 @@ async function hasActiveSession(req: Request): Promise<boolean> {
     if (typeof token !== "string" || token === "") return false;
     try {
         return (await findActiveSession(verifyToken(token))) !== null;
-    } catch {
+    } catch (error) {
+        if (!isTokenError(error)) throw error;
         return false;
     }
 }
@@ -64,11 +65,10 @@ export async function joinAsGuestHandler(req: Request, res: Response) {
             return;
         }
 
-        const joined = await joinAsGuest(req.params.token, body.data.displayName);
-        const token = await startSession(joined.userId, req.get("user-agent"));
-        setAuthCookie(res, token);
+        const joined = await joinAsGuest(req.params.token, body.data.displayName, req.get("user-agent"));
+        setAuthCookie(res, joined.sessionToken);
 
-        res.status(201).json({ workspaceId: joined.workspaceId });
+        res.set("Cache-Control", "no-store").status(201).json({ workspaceId: joined.workspaceId, recoveryCode: joined.recoveryCode });
     } catch (e) {
         if (e instanceof GuestJoinFailure) {
             if (e.code === "gone") res.status(404).json(GONE_BODY);
@@ -78,4 +78,30 @@ export async function joinAsGuestHandler(req: Request, res: Response) {
         console.error(e);
         res.status(500).json({ message: "Could not join. Please try again." });
     }
+}
+
+export async function replaceGuestCodeHandler(req: Request, res: Response) {
+    const recoveryCode = await replaceGuestCode(req.userId);
+    if (!recoveryCode) {
+        res.status(403).json({ message: "Only guests can create recovery codes." });
+        return;
+    }
+    res.set("Cache-Control", "no-store").json({ recoveryCode });
+}
+
+const recoveryBody = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{32}$/) });
+
+export async function recoverGuestHandler(req: Request, res: Response) {
+    if (await hasActiveSession(req)) {
+        res.status(409).json({ message: "Sign out before using a guest recovery code." });
+        return;
+    }
+    const body = recoveryBody.safeParse(req.body);
+    const guest = body.success && await recoverGuest(body.data.code, req.get("user-agent"));
+    if (!guest) {
+        res.status(404).json({ message: "This code is invalid or the huddle has ended." });
+        return;
+    }
+    setAuthCookie(res, guest.token);
+    res.set("Cache-Control", "no-store").json({ workspaceId: guest.workspaceId });
 }

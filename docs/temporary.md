@@ -36,7 +36,7 @@ Owners create invite links as before (`#/join/<token>`). A link lasts 7 days, or
 - Signed in: join with your account.
 - Signed out: join as a guest with a display name, or sign in first.
 
-A guest is a `User` with `isGuest = true`, no email and no password, and a generated `username` that is never shown. The guest gets an ordinary session cookie, so every route, access check and the socket treat them like any member. Guests belong to exactly one workspace and are deleted when it ends. They cannot create workspaces, join other ones, or upload a photo. Signing out ends a guest's access for good.
+A guest is a `User` with `isGuest = true`, no email and no password, and a generated `username` that is never shown. The guest gets an ordinary session cookie, so every route, access check and the socket treat them like any member. Guests belong to exactly one workspace and are deleted when it ends. They cannot create workspaces, join other ones, or upload a photo. On joining, guests receive a private recovery code. On the sign-in page they can use it to open a fresh session as the same guest, even after the invite expires. Profile can issue a replacement code and invalidate the old one. Guest sessions expire after seven days or when the workspace expires, whichever comes first.
 
 Display names are cleaned (NFC, no control or invisible characters, spaces collapsed), 1 to 32 characters, and unique within the workspace ignoring case, both among guests and against members' usernames. The rules live in `@huddle/protocol` so the server and the join form agree.
 

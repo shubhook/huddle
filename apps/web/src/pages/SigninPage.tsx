@@ -57,6 +57,9 @@ export function SigninPage({ onSubmit, onSignUp, error }: SigninPageProps) {
         </button>
       </form>
       <p className="fine">
+        <a href="#/join">Return with a guest recovery code</a>
+      </p>
+      <p className="fine">
         New here?{" "}
         <button type="button" onClick={onSignUp}>
           Create an account

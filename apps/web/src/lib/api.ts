@@ -137,13 +137,27 @@ export async function getInvitePreview(token: string): Promise<InvitePreview> {
 }
 
 /** Joins with only a display name. The server sets the session cookie. */
-export async function joinAsGuest(token: string, displayName: string): Promise<{ workspaceId: string }> {
+export async function joinAsGuest(token: string, displayName: string): Promise<{ workspaceId: string; recoveryCode: string }> {
     const res = await axios.post(
       `${API_URL}/invites/${encodeURIComponent(token)}/guest`,
       { displayName },
       { withCredentials: true },
     );
     return res.data;
+}
+
+export async function recoverGuest(code: string) {
+    const response = await axios.post<{ workspaceId: string }>(
+      `${API_URL}/guest/recover`, { code }, { withCredentials: true },
+    );
+    return response.data;
+}
+
+export async function replaceGuestCode() {
+    const response = await axios.post<{ recoveryCode: string }>(
+      `${API_URL}/guest/recovery-code`, {}, { withCredentials: true },
+    );
+    return response.data.recoveryCode;
 }
 
 export async function joinWorkspace(inviteCode: string): Promise<{ workspaceId: string }> {
