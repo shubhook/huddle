@@ -63,14 +63,16 @@ function PasteInvite() {
   }
 
   return (
-    <AccountLayout title="Join a huddle" lede="Paste the invite link someone sent you.">
+    <AccountLayout roomIcon="link" title="Join a huddle" lede="Open the link or invite code someone shared with you.">
       <form onSubmit={handleSubmit}>
         <label className="f">
           Invite link
           <input
             type="text"
             name="invite"
-            placeholder="huddle.app/#/join/…"
+            placeholder="Paste a link or invite code"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="off"
             value={invite}
             onChange={(event) => setInvite(event.target.value)}
@@ -120,7 +122,7 @@ function JoinInvite({
 
   if (load.kind === "loading") {
     return (
-      <AccountLayout title="Opening invite…" lede="One moment.">
+      <AccountLayout roomIcon="clock" title="Opening invite…" lede={<span role="status">Checking the invite link.</span>}>
         {null}
       </AccountLayout>
     );
@@ -128,7 +130,7 @@ function JoinInvite({
 
   if (load.kind === "failed") {
     return (
-      <AccountLayout title="Could not open this invite" lede="Check your connection and try again.">
+      <AccountLayout roomIcon="wifiOff" title="Could not open this invite" lede="Check your connection and try again.">
         <PressButton type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
           Try again
         </PressButton>
@@ -155,9 +157,9 @@ function JoinInvite({
 
   if (currentUser && memberOf.includes(workspaceId)) {
     return (
-      <AccountLayout title={`You're already in ${workspaceName}`} lede="Pick up where you left off.">
+      <AccountLayout roomIcon="check" title={workspaceName} lede="You’re already in this huddle.">
         <PressButton type="button" className="btn btn--primary" onClick={() => onOpenWorkspace(workspaceId)}>
-          Open {workspaceName}
+          Open huddle
         </PressButton>
       </AccountLayout>
     );
@@ -166,8 +168,9 @@ function JoinInvite({
   if (currentUser?.isGuest) {
     return (
       <AccountLayout
+        roomIcon="join"
         title={`Join ${workspaceName}`}
-        lede="You are a guest in another huddle. A guest belongs to one huddle, so you have to leave that one first. You cannot get back into it afterwards."
+        lede="You’re a guest in another huddle. Leaving it ends your access to that conversation."
       >
         <FormError message={error} />
         <PressButton
@@ -184,7 +187,7 @@ function JoinInvite({
 
   if (currentUser) {
     return (
-      <AccountLayout title={`Join ${workspaceName}`} lede="You'll join every channel in it.">
+      <AccountLayout roomIcon="join" title={`Join ${workspaceName}`} lede="You'll join every channel in it.">
         <FormError message={error} />
         <PressButton
           type="button"
@@ -218,24 +221,26 @@ function JoinInvite({
   }
 
   return (
-    <AccountLayout title={`Join ${workspaceName}`} lede="Pick a name. No account needed.">
+    <AccountLayout roomIcon="join" title={workspaceName} lede="Choose a display name to join as a guest.">
       <form onSubmit={handleGuestJoin}>
         <label className="f">
-          Your name
+          Display name
           <input
             type="text"
             name="displayName"
             placeholder="Sam"
             autoComplete="nickname"
+            aria-describedby="guest-name-hint"
+            aria-invalid={tooLong}
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
           />
-          <small>
+          <small id="guest-name-hint">
             {tooLong
               ? `Use ${MAX_DISPLAY_NAME_LENGTH} characters or fewer.`
-              : "Shown to everyone here. As a guest you can't come back after signing out or after 7 days."}
+              : "Everyone in the huddle will see this name."}
           </small>
         </label>
         <FormError message={error} />
@@ -243,10 +248,10 @@ function JoinInvite({
           {busy ? "Joining…" : "Join as a guest"}
         </PressButton>
       </form>
+      <p className="room-entry__note">Guest access ends when you sign out or after 7 days.</p>
       <p className="fine">
-        Have an account?{" "}
         <button type="button" onClick={onSignIn}>
-          Sign in to join with it
+          Join with your account
         </button>
       </p>
     </AccountLayout>

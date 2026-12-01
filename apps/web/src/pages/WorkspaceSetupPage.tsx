@@ -61,42 +61,34 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
   if (created) {
     return (
       <AccountLayout
-        title="Invite your team"
-        lede={
-          <>
-            Share this link so people can join <b>{created.name}</b>.
-          </>
-        }
+        roomIcon="link"
+        title={created.name}
+        lede="Your huddle is ready. Share the invite link to bring people in."
       >
-        <CopyRow className="invite-box" url={inviteUrl} pending="Creating link…" />
         {inviteError ? (
           <FormError message={inviteError} />
         ) : (
-          <p className="note">
-            Anyone with the link can join every channel, with an account or as a guest. The link
-            works for 7 days at most. {lifetimeNote(created.expiresIn)}
-          </p>
+          <>
+            <CopyRow className="invite-box" url={inviteUrl} pending="Creating link…" />
+            <p className="room-entry__note">Anyone with the link can join every channel. The link works for up to 7 days. {lifetimeNote(created.expiresIn)}</p>
+          </>
         )}
         <PressButton type="button" className="btn btn--primary" onClick={() => onDone(created.id)}>
-          Enter workspace
+          Open huddle
         </PressButton>
-        <p className="fine">
-          <button type="button" onClick={() => onDone(created.id)}>
-            I’ll do this later
-          </button>
-        </p>
       </AccountLayout>
     );
   }
 
   return (
     <AccountLayout
-      title="Name your workspace"
-      lede="Something short, and how long it should last. You can invite people after this."
+      roomIcon="plus"
+      title="Start a huddle"
+      lede="Give the conversation a name and choose when it ends."
     >
       <form onSubmit={handleCreate}>
         <label className="f">
-          Workspace name
+          Huddle name
           <input
             type="text"
             name="workspace"
@@ -108,24 +100,31 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
             required
           />
         </label>
-        <label className="f">
-          Ends after
-          <select
-            name="expiresIn"
-            value={expiresIn}
-            onChange={(event) => setExpiresIn(event.target.value as WorkspaceLifetime)}
-          >
+        <fieldset className="room-entry__lifetime" aria-describedby="lifetime-hint">
+          <legend>Ends after</legend>
+          <div className="room-entry__options">
             {WORKSPACE_LIFETIMES.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+              <label key={option.value}>
+                <input
+                  type="radio"
+                  name="expiresIn"
+                  value={option.value}
+                  checked={expiresIn === option.value}
+                  onChange={() => setExpiresIn(option.value)}
+                />
+                <span>{option.label}</span>
+              </label>
             ))}
-          </select>
-          <small>When it ends, the workspace and every message in it are deleted for good.</small>
-        </label>
+          </div>
+          <p id="lifetime-hint" className="room-entry__note">
+            {expiresIn === "never"
+              ? "This huddle stays open until you end it."
+              : "When time runs out, the huddle and all its messages are deleted."}
+          </p>
+        </fieldset>
         <FormError message={error} />
         <PressButton className="btn btn--primary" type="submit" disabled={busy || !name.trim()}>
-          {busy ? "Creating…" : "Create workspace"}
+          {busy ? "Creating…" : "Create huddle"}
         </PressButton>
       </form>
     </AccountLayout>
