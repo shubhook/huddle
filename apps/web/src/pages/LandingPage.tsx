@@ -1,14 +1,12 @@
 import { useEffect, useRef } from "react";
 
 import { Closing } from "@/components/landing/Closing";
-import { Features } from "@/components/landing/Features";
+import { Compare } from "@/components/landing/Compare";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { Navbar } from "@/components/landing/Navbar";
-import { Questions } from "@/components/landing/Questions";
-import { Start } from "@/components/landing/Start";
-import { Teams } from "@/components/landing/Teams";
+import { Steps } from "@/components/landing/Steps";
 import "@/components/landing/landing.css";
 
 interface LandingPageProps {
@@ -19,6 +17,8 @@ interface LandingPageProps {
 export function LandingPage({ onOpenApp, onGetStarted }: LandingPageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
+  // Sections fade up once as they scroll into view. Stagger inside a group
+  // comes from a --d custom property set in markup, not from DOM order.
   useEffect(() => {
     const els = rootRef.current?.querySelectorAll<HTMLElement>(".reveal");
     if (!els) return;
@@ -31,41 +31,33 @@ export function LandingPage({ onOpenApp, onGetStarted }: LandingPageProps) {
             io.unobserve(e.target);
           }
         }),
-      { threshold: 0.12 },
+      { rootMargin: "0px 0px -80px 0px" },
     );
-    els.forEach((el, i) => {
-      el.style.transitionDelay = `${(i % 4) * 60}ms`;
-      io.observe(el);
-    });
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
   return (
     <div className="landing" ref={rootRef}>
-      <Navbar onOpenApp={onOpenApp} />
-      <main>
+      <Navbar onOpenApp={onOpenApp} onGetStarted={onGetStarted} />
+      <main className="rails">
         <Hero onGetStarted={onGetStarted} />
 
-        <section className="demo wrap" id="demo">
-          <div className="demo__frame reveal">
+        <section className="demo" id="demo">
+          <div className="demo__frame">
             <div className="demo__bar">
               <i />
               <i />
               <i />
-              <span className="demo__url">huddle.app/studio/general</span>
+              <span className="demo__url">huddle.app/lisbon-trip/general</span>
             </div>
             <LiveDemo />
           </div>
-          <p className="demo__caption">
-            Live demo. Type a message and watch it go from sending to
-            delivered.
-          </p>
+          <p className="demo__caption">Try it. Type a message.</p>
         </section>
 
-        <Features />
-        <Teams />
-        <Start onGetStarted={onGetStarted} />
-        <Questions />
+        <Steps />
+        <Compare />
         <Closing onGetStarted={onGetStarted} />
       </main>
       <Footer onOpenApp={onOpenApp} />

@@ -10,12 +10,11 @@ import { EmptyChannel } from "@/components/app/EmptyChannel";
 import { MessageFeed, type FeedItem } from "@/components/app/MessageFeed";
 import { ProfileView } from "@/components/app/ProfileView";
 import { useTheme } from "@/components/app/useTheme";
-import { Icon } from "@/components/ui/Icon";
 
 // The real chat components with made-up data. Nothing here touches the
 // network; sends flip from "Sending" to "Delivered" on a short timer.
 
-const ME = "khakha";
+const ME = "sam";
 
 interface DemoChannel {
   id: string;
@@ -32,19 +31,12 @@ function at(hours: number, minutes: number, daysBack = 0): string {
   return date.toISOString();
 }
 
-const RECEIPT = [
-  ["Upgrade", "cookie JWT rides the socket"],
-  ["Persist", "insert into Postgres"],
-  ["Publish", "redis channel:general"],
-  ["Fan out", "every joined socket"],
-];
-
 function seedChannels(): DemoChannel[] {
   return [
     {
       id: "general",
       name: "general",
-      topic: "Company-wide. Ship notes, questions, hellos.",
+      topic: "Everything about the trip.",
       items: [
         {
           kind: "system",
@@ -52,95 +44,64 @@ function seedChannels(): DemoChannel[] {
           createdAt: at(18, 1, 1),
           body: (
             <>
-              <b>ravi</b> joined Studio from an invite link
+              <b>ana</b> joined from an invite link
             </>
           ),
         },
         {
           kind: "message",
           id: "g1",
-          sender: "ravi",
-          tone: 3,
-          createdAt: at(18, 2, 1),
-          text: "hey all. how does a message actually get to everyone?",
-          body: (
-            <p>
-              hey all. how does a message actually get to everyone? I keep
-              seeing <code>join_channel_ack</code> in the logs
-            </p>
-          ),
+          sender: "maya",
+          tone: 2,
+          createdAt: at(18, 4, 1),
+          text: "flights are booked! we land friday at 10",
         },
         {
           kind: "message",
           id: "g2",
-          sender: "maya",
-          tone: 2,
+          sender: "ravi",
+          tone: 3,
           createdAt: at(14, 58),
-          text: "@ravi here is the whole path for one send",
-          body: (
-            <>
-              <p>
-                <span className="mention">@ravi</span> here is the whole path
-                for one send:
-              </p>
-              <div className="receipt">
-                {RECEIPT.map(([step, detail]) => (
-                  <div key={step} className="receipt__row">
-                    <Icon name="check" />
-                    <strong>{step}</strong>
-                    <span>{detail}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ),
+          text: "nice. who is sorting out where we stay?",
         },
         {
           kind: "message",
           id: "g3",
-          sender: "maya",
-          tone: 2,
-          createdAt: at(14, 58),
-          text: "Postgres first, then fan out. That order is the whole lesson.",
+          sender: "ana",
+          tone: 4,
+          createdAt: at(15, 1),
+          text: "on it. three options in #stays tonight",
         },
         {
           kind: "message",
           id: "g4",
-          sender: "ravi",
-          tone: 3,
-          createdAt: at(15, 1),
-          text: "so if my laptop sleeps, the reconnect just refetches history and dedupes by id?",
-        },
-        {
-          kind: "message",
-          id: "g5",
           sender: ME,
           tone: 1,
           createdAt: at(15, 2),
-          text: "yep. join ack triggers a history fetch, merge by id, sort by server time. newest 50 for now.",
+          text: "i'll make a list of places to eat on saturday",
           delivery: "delivered",
         },
       ],
     },
     {
-      id: "shipping",
-      name: "shipping",
-      topic: "What went out, and when.",
+      id: "stays",
+      name: "stays",
+      topic: "Where we sleep.",
       items: [
         {
           kind: "message",
           id: "s1",
-          sender: "ravi",
-          tone: 3,
+          sender: "ana",
+          tone: 4,
           createdAt: at(14, 41),
-          text: "redis pub/sub is on in staging",
+          text: "the one with the rooftop is still free for those dates",
         },
       ],
     },
     {
-      id: "design",
-      name: "design",
-      topic: "Mockups, crits, and the occasional moodboard.",
+      id: "food",
+      name: "food",
+      topic: "Where we eat.",
       items: [],
     },
     {
@@ -151,25 +112,10 @@ function seedChannels(): DemoChannel[] {
         {
           kind: "message",
           id: "r1",
-          sender: "ana",
-          tone: 4,
+          sender: "ravi",
+          tone: 3,
           createdAt: at(16, 20, 1),
-          text: "who left the kettle on",
-        },
-      ],
-    },
-    {
-      id: "incidents",
-      name: "incidents",
-      topic: "When something breaks.",
-      items: [
-        {
-          kind: "message",
-          id: "i1",
-          sender: ME,
-          tone: 1,
-          createdAt: at(11, 5, 3),
-          text: "reconnect gap-fill verified",
+          text: "does anyone have a spare charger",
         },
       ],
     },
@@ -181,7 +127,7 @@ export function LiveDemo() {
   const [channels, setChannels] = useState(seedChannels);
   const [activeId, setActiveId] = useState("general");
   // Seeded so the landing page shows what an unread channel looks like.
-  const [unread, setUnread] = useState<ReadonlySet<string>>(new Set(["shipping"]));
+  const [unread, setUnread] = useState<ReadonlySet<string>>(new Set(["stays"]));
   const [view, setView] = useState<"chat" | "profile">("chat");
   const [dialog, setDialog] = useState<"channel" | "invite" | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -249,7 +195,8 @@ export function LiveDemo() {
       onCloseDrawer={() => setDrawerOpen(false)}
       sidebar={
         <ChannelSidebar
-          workspaceName="Studio"
+          workspaceName="Lisbon trip"
+          endsLabel="Ends in 3 days"
           channels={channels.map((channel) => ({
             id: channel.id,
             name: channel.name,
@@ -271,7 +218,7 @@ export function LiveDemo() {
       overlay={
         dialog === "channel" ? (
           <NewChannelDialog
-            workspaceName="Studio"
+            workspaceName="Lisbon trip"
             onClose={() => setDialog(null)}
             onCreate={(name) => {
               if (!channels.some((channel) => channel.id === name)) {
@@ -283,8 +230,8 @@ export function LiveDemo() {
           />
         ) : dialog === "invite" ? (
           <InviteDialog
-            workspaceName="Studio"
-            url="https://huddle.app/join/st-7Kq2x"
+            workspaceName="Lisbon trip"
+            url="https://huddle.app/join/lx-7Kq2x"
             onClose={() => setDialog(null)}
           />
         ) : null
@@ -295,10 +242,10 @@ export function LiveDemo() {
           <ChannelHeader title="Profile" isChannel={false} onMenu={() => setDrawerOpen(true)} />
           <ProfileView
             username={ME}
-            email="khakha@studio.dev"
+            email="sam@example.com"
             theme={theme}
             onThemeChange={setTheme}
-            workspaceName="Studio"
+            workspaceName="Lisbon trip"
             role="owner"
             channelCount={channels.length}
           />

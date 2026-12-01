@@ -1,54 +1,33 @@
-import { useState } from "react";
-
-import { Icon } from "@/components/ui/Icon";
-import { GITHUB_URL } from "@/components/landing/links";
-
-const INSTALL_CMD = "bun install && bun run dev";
+import type { CSSProperties } from "react";
 
 interface HeroProps {
   onGetStarted?: () => void;
 }
 
 export function Hero({ onGetStarted }: HeroProps) {
-  const [copied, setCopied] = useState(false);
-
   return (
-    <section className="hero wrap">
-      <span className="pill">
-        <span className="pill__tag">New</span>
-        Redis pub/sub across API processes
-      </span>
-      <h1>
-        Team chat that
+    <section className="hero">
+      <h1 className="rise">
+        Group chats
         <br />
-        <em>arrives as it&apos;s sent</em>
+        that{" "}
+        <span className="mark">
+          end
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
       </h1>
-      <p>
-        Join a workspace, open a channel, and watch messages land over a
-        WebSocket. Saved to Postgres first, then delivered to everyone in the
-        room.
+      <p className="rise" style={{ "--d": "70ms" } as CSSProperties}>
+        Share a link, talk, and end it when you&apos;re done. Every message goes
+        with it.
       </p>
-      <div className="hero__cta">
-        <button type="button" className="btn btn--primary" onClick={onGetStarted}>
-          Get started free
+      <div className="hero__cta rise" style={{ "--d": "120ms" } as CSSProperties}>
+        <button type="button" className="l-btn l-btn--lg" onClick={onGetStarted}>
+          Start a chat
         </button>
-        <a className="btn btn--ghost" href={GITHUB_URL}>
-          <Icon name="github" />
-          View on GitHub
-        </a>
-      </div>
-      <div className="cmd">
-        <b>$</b> {INSTALL_CMD}
-        <button
-          type="button"
-          onClick={() => {
-            navigator.clipboard?.writeText(INSTALL_CMD);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1400);
-          }}
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
+        <span className="hero__note">Free. No app to download.</span>
       </div>
     </section>
   );
