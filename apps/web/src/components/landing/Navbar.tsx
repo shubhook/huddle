@@ -1,20 +1,11 @@
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
-import { LogoMark } from "@/components/ui/LogoMark";
-import { Icon } from "@/components/ui/Icon";
-import { GITHUB_URL, scrollToSection } from "@/components/landing/links";
+import { BrandLink } from "@/components/ui/BrandLink";
 
 interface NavbarProps {
   onOpenApp?: () => void;
 }
-
-const SECTIONS = [
-  { id: "demo", label: "Product" },
-  { id: "features", label: "Features" },
-  { id: "for", label: "Teams" },
-  { id: "start", label: "Start" },
-  { id: "questions", label: "Questions" },
-];
 
 export function Navbar({ onOpenApp }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
@@ -27,41 +18,35 @@ export function Navbar({ onOpenApp }: NavbarProps) {
   }, []);
 
   return (
-    <header className={scrolled ? "nav is-scrolled" : "nav"}>
-      <div className="wrap nav__in">
-        <a
-          className="logo"
-          href="#/"
-          aria-label="Huddle home"
+    <motion.header
+      className="nav"
+      initial={false}
+      animate={{
+        backgroundColor: scrolled ? "#1435e2" : "rgba(20, 53, 226, 0)",
+        borderBottomColor: scrolled ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0)",
+      }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+    >
+      <div className="nav__in">
+        <BrandLink
           onClick={(e) => {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-        >
-          <LogoMark />
-          huddle
-        </a>
-        <nav className="nav__links">
-          {SECTIONS.map((s) => (
-            <a key={s.id} href={`#${s.id}`} onClick={scrollToSection(s.id)}>
-              {s.label}
-            </a>
-          ))}
-        </nav>
+        />
         <div className="nav__end">
-          <a className="star" href={GITHUB_URL}>
-            <Icon name="github" />
-            Star
-          </a>
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            onClick={onOpenApp}
+          <a
+            className="l-link"
+            href="#/app"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenApp?.();
+            }}
           >
-            Open Huddle
-          </button>
+            Sign in
+          </a>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

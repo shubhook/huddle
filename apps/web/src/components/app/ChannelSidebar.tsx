@@ -23,7 +23,7 @@ interface ChannelSidebarProps {
   username: string;
   avatarUrl?: string;
   presence: Presence;
-  /** Shown when the presence pill is hovered, e.g. "Reconnecting…". */
+  /** Current connection status, e.g. "Reconnecting…". */
   statusLabel: string;
   /** Bind Cmd/Ctrl+K to the channel filter. Off for the landing demo. */
   shortcut?: boolean;
@@ -77,7 +77,7 @@ export function ChannelSidebar({
     <aside className="side">
       <div className="side__head">
         <div className="side__title">
-          <h2 className="side__ws">{workspaceName}</h2>
+          <h2 className="side__ws" title={workspaceName}>{workspaceName}</h2>
           {endsLabel && <span className="side__ends">{endsLabel}</span>}
         </div>
         {onInvite && (
@@ -172,21 +172,16 @@ export function ChannelSidebar({
         {query && visible.length === 0 && (
           <p className="side__none">No channel matches “{filter.trim()}”.</p>
         )}
-
-        <div className="side__label">Direct messages</div>
-        <p className="soon">Coming soon</p>
       </div>
 
       <div className="side__foot">
-        <span className="me-avatar" tabIndex={0}>
-          <Avatar name={username} tone={1} src={avatarUrl} />
-          <span className={`presence presence--${presence}`} role="status">
-            <span className="presence__dot" />
-            <span className="presence__label">{statusLabel}</span>
-          </span>
-        </span>
+        <Avatar name={username} tone={1} src={avatarUrl} />
         <div className="side__me">
           <strong>{username}</strong>
+          <span className={`presence presence--${presence}`} role="status">
+            <span className="presence__dot" />
+            {statusLabel}
+          </span>
         </div>
         <button
           type="button"

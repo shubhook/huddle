@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
 
 import { Avatar } from "@/components/app/Avatar";
+import { Icon } from "@/components/ui/Icon";
 import type { Theme } from "@/components/app/useTheme";
+
+import "./profile.css";
 
 interface ProfileViewProps {
   username: string;
@@ -42,146 +45,111 @@ export function ProfileView({
   const [code, setCode] = useState<string>();
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [photoError, setPhotoError] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
-    setPhotoError(undefined);
+    setActionError(undefined);
     try {
       await action();
     } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : "Could not update your photo.");
+      setActionError(error instanceof Error ? error.message : "Could not update your profile.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="profile" aria-label="Profile">
-      <div className="profile__in">
-        <div className="profile__who">
+    <section className="profile-page" aria-label="Profile">
+      <div className="profile-page__content">
+        <header className="profile-page__identity">
           <Avatar name={username} tone={1} src={avatarUrl} />
           <div>
             <h2>{username}</h2>
             <p>{email ?? "Guest in this workspace"}</p>
           </div>
-        </div>
+        </header>
 
-        <div className="profile__block">
-          <h3>Account</h3>
-          <div className="rowline">
-            <strong>Username</strong>
-            <span>{username}</span>
-          </div>
-          {email === null ? (
-            <div className="rowline">
-              <strong>Guest</strong>
-              {onReplaceGuestCode && (
-                <div>
-                  <p>Save a private recovery code to return as this guest. A new code replaces the previous one.</p>
-                  <button className="btn-quiet" disabled={busy}
-                    onClick={() => run(async () => setCode(await onReplaceGuestCode()))}>
-                    Generate new code
-                  </button>
-                  {code && <input aria-label="Guest recovery code" readOnly value={code} onFocus={(e) => e.target.select()} />}
-                </div>
-              )}
+        {onReplaceGuestCode && (
+          <section className="profile-page__section">
+            <h3>Guest recovery code</h3>
+            <p>Save a private code to return as this guest. Generating a new code replaces the previous one.</p>
+            <div className="profile-page__actions">
+              <button type="button" disabled={busy}
+                onClick={() => run(async () => setCode(await onReplaceGuestCode()))}>
+                Generate new code
+              </button>
+              {code && <input aria-label="Guest recovery code" readOnly value={code} onFocus={(event) => event.target.select()} />}
             </div>
-          ) : (
-            <div className="rowline">
-              <strong>Email</strong>
-              <span>{email}</span>
-            </div>
-          )}
-          {onAvatarUpload && (
-            <div className="rowline">
-              <strong>Photo</strong>
-              <div className="photo-actions">
-                {avatarUrl && onAvatarRemove && (
-                  <button
-                    type="button"
-                    className="btn-quiet"
-                    disabled={busy}
-                    onClick={() => run(onAvatarRemove)}
-                  >
-                    Remove
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn-quiet"
-                  disabled={busy}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  {busy ? "Saving…" : avatarUrl ? "Change" : "Upload"}
-                </button>
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  hidden
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    if (file) void run(() => onAvatarUpload(file));
-                  }}
-                />
-              </div>
-            </div>
-          )}
-          {photoError && (
-            <p className="photo-error" role="alert">
-              {photoError}
-            </p>
-          )}
-        </div>
-
-        <div className="profile__block">
-          <h3>Appearance</h3>
-          <div className="rowline">
-            <strong>Theme</strong>
-            <div className="seg" role="group" aria-label="Theme">
-              {(["dark", "light"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={theme === option ? "is-active" : undefined}
-                  aria-pressed={theme === option}
-                  onClick={() => onThemeChange(option)}
-                >
-                  {option === "dark" ? "Dark" : "Light"}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {workspaceName && (
-          <div className="profile__block">
-            <h3>{workspaceName}</h3>
-            {role && (
-              <div className="rowline">
-                <strong>Role</strong>
-                <span>{roleLabel(role)}</span>
-              </div>
-            )}
-            {channelCount !== undefined && (
-              <div className="rowline">
-                <strong>Channels</strong>
-                <span>{channelCount}</span>
-              </div>
-            )}
-          </div>
+          </section>
         )}
 
-        {onSignOut && (
-          <div className="profile__block">
-            <div className="rowline">
-              <button type="button" className="linkish" onClick={onSignOut}>
-                Sign out
+        {onAvatarUpload && (
+          <section className="profile-page__section">
+            <h3>Profile photo</h3>
+            <div className="profile-page__actions">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => fileRef.current?.click()}
+              >
+                {busy ? "Saving…" : avatarUrl ? "Change photo" : "Upload photo"}
               </button>
+              {avatarUrl && onAvatarRemove && (
+                <button type="button" disabled={busy} onClick={() => run(onAvatarRemove)}>
+                  Remove photo
+                </button>
+              )}
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void run(() => onAvatarUpload(file));
+                }}
+              />
             </div>
+          </section>
+        )}
+
+        {actionError && <p className="profile-page__error" role="alert">{actionError}</p>}
+
+        <section className="profile-page__section">
+          <h3 id="profile-theme">Appearance</h3>
+          <div className="profile-page__themes" role="group" aria-labelledby="profile-theme">
+            {(["dark", "light"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={theme === option}
+                onClick={() => onThemeChange(option)}
+              >
+                <span className="profile-page__swatch" data-tone={option} aria-hidden="true" />
+                {option === "dark" ? "Dark" : "Light"}
+                {theme === option && <Icon name="check" />}
+              </button>
+            ))}
           </div>
+        </section>
+
+        {workspaceName && (
+          <section className="profile-page__section">
+            <h3>{workspaceName}</h3>
+            <dl className="profile-page__facts">
+              {role && <div><dt>Role</dt><dd>{roleLabel(role)}</dd></div>}
+              {channelCount !== undefined && <div><dt>Channels</dt><dd>{channelCount}</dd></div>}
+            </dl>
+          </section>
+        )}
+
+        {(onSignOut || email === null) && (
+          <footer className="profile-page__session">
+            {email === null && <p>Save your recovery code before signing out.</p>}
+            {onSignOut && <button type="button" onClick={onSignOut}>Sign out</button>}
+          </footer>
         )}
       </div>
     </section>

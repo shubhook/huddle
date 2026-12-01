@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { CopyRow } from "@/components/ui/CopyRow";
+
+import "./dialogs.css";
 
 function Modal({
   labelledBy,
@@ -11,25 +13,29 @@ function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
 
   return (
-    <div
-      className="modal"
+    <dialog
+      ref={ref}
+      className="app-dialog"
+      aria-labelledby={labelledBy}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal__card" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-        {children}
-      </div>
-    </div>
+      <div className="app-dialog__body">{children}</div>
+    </dialog>
   );
 }
 
@@ -59,7 +65,7 @@ export function NewChannelDialog({
   return (
     <Modal labelledBy="new-channel-title" onClose={onClose}>
       <h2 id="new-channel-title">New channel</h2>
-      <p>Everyone in {workspaceName} can join it. Names are unique in this workspace.</p>
+      <p>Choose a unique channel name for {workspaceName}. Everyone in the workspace can join.</p>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -72,9 +78,11 @@ export function NewChannelDialog({
           }
         }}
       >
-        <label className="field">
-          <span>Name</span>
+        <label className="app-dialog__field">
+          <span>Channel name</span>
           <input
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "new-channel-error" : undefined}
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -83,14 +91,14 @@ export function NewChannelDialog({
             maxLength={80}
             required
           />
-          <small>Lowercase, no spaces. # is added for you.</small>
+          <small>{slug ? `Preview: #${slug}` : "Spaces become hyphens. We’ll add the #."}</small>
         </label>
-        {error && <p className="modal__error" role="alert">{error}</p>}
-        <div className="modal__actions">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
+        {error && <p id="new-channel-error" className="app-dialog__error" role="alert">{error}</p>}
+        <div className="app-dialog__actions">
+          <button type="button" className="app-dialog__button" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn btn--primary btn--sm" disabled={!slug || busy}>
+          <button type="submit" className="app-dialog__button app-dialog__button--primary" disabled={!slug || busy}>
             {busy ? "Creating…" : "Create channel"}
           </button>
         </div>
@@ -112,14 +120,16 @@ export function InviteDialog({ workspaceName, url, error, onClose }: InviteDialo
     <Modal labelledBy="invite-title" onClose={onClose}>
       <h2 id="invite-title">Invite to {workspaceName}</h2>
       <p>Anyone with this link can join the workspace and its channels.</p>
-      <CopyRow className="invite-row" url={url} pending="Creating link…" />
       {error ? (
-        <p className="modal__error" role="alert">{error}</p>
+        <p className="app-dialog__error" role="alert">{error}</p>
       ) : (
-        <p className="modal__hint">Expires in 7 days</p>
+        <>
+          <CopyRow className="app-dialog__link" url={url} pending="Creating link…" />
+          <p className="app-dialog__hint">Valid for up to 7 days</p>
+        </>
       )}
-      <div className="modal__actions">
-        <button type="button" className="btn btn--primary btn--sm" onClick={onClose}>
+      <div className="app-dialog__actions">
+        <button type="button" className="app-dialog__button app-dialog__button--primary" onClick={onClose}>
           Done
         </button>
       </div>
@@ -150,14 +160,14 @@ function ConfirmEndDialog({
     <Modal labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId}>{title}</h2>
       <p>{body}</p>
-      {error && <p className="modal__error" role="alert">{error}</p>}
-      <div className="modal__actions">
-        <button type="button" className="btn btn--ghost btn--sm" onClick={onClose} autoFocus>
+      {error && <p className="app-dialog__error" role="alert">{error}</p>}
+      <div className="app-dialog__actions">
+        <button type="button" className="app-dialog__button" onClick={onClose} autoFocus>
           Cancel
         </button>
         <button
           type="button"
-          className="btn btn--danger btn--sm"
+          className="app-dialog__button app-dialog__button--danger"
           disabled={busy}
           onClick={async () => {
             if (busy) return;

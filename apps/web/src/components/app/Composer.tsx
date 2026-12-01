@@ -67,6 +67,7 @@ export function Composer({ channelName, onSend, textareaRef }: ComposerProps) {
         <button
           type="submit"
           className={draft.trim() ? "send is-ready" : "send"}
+          disabled={!draft.trim()}
           title="Send"
           aria-label="Send message"
         >

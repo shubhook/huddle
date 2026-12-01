@@ -102,20 +102,16 @@ export function useHashAuthNotice(): string {
 }
 
 export function useHashRoute(): AppRoute {
-  const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window === "undefined"
-      ? "/"
-      : normalizeHash(window.location.hash),
+  // Keep the whole hash so moving between invite codes also refreshes the page.
+  const [hash, setHash] = useState(() =>
+    typeof window === "undefined" ? "" : window.location.hash,
   );
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setRoute(normalizeHash(window.location.hash));
-    };
-
+    const handleHashChange = () => setHash(window.location.hash);
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  return route;
+  return normalizeHash(hash);
 }

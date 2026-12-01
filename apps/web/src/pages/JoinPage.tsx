@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { inviteCodeFromHash } from "@/lib/hashRoute";
 import { HuddleEndedPage } from "@/pages/HuddleEndedPage";
+import { PressButton } from "@/components/account/PressButton";
 
 interface JoinPageProps {
   currentUser: CurrentUser | null;
@@ -82,23 +83,25 @@ function PasteInvite({ recover }: { recover?: JoinPageProps["onGuestJoined"] }) 
   }
 
   return (
-    <AccountLayout title="Join a huddle" lede="Paste the invite link someone sent you.">
+    <AccountLayout roomIcon="link" title="Join a huddle" lede="Open the link or invite code someone shared with you.">
       <form onSubmit={handleSubmit}>
         <label className="f">
           Invite link
           <input
             type="text"
             name="invite"
-            placeholder="huddle.app/#/join/…"
+            placeholder="Paste a link or invite code"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="off"
             value={invite}
             onChange={(event) => setInvite(event.target.value)}
             required
           />
         </label>
-        <button className="btn btn--primary" type="submit" disabled={!invite.trim()}>
+        <PressButton className="btn btn--primary" type="submit" disabled={!invite.trim()}>
           Open invite
-        </button>
+        </PressButton>
       </form>
       {recover && (
         <form onSubmit={handleRecovery}>
@@ -107,7 +110,7 @@ function PasteInvite({ recover }: { recover?: JoinPageProps["onGuestJoined"] }) 
             <input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} required />
           </label>
           <FormError message={error} />
-          <button className="btn btn--primary" disabled={busy || !code.trim()}>Return as guest</button>
+          <PressButton type="submit" className="btn btn--primary" disabled={busy || !code.trim()}>Return as guest</PressButton>
         </form>
       )}
     </AccountLayout>
@@ -150,7 +153,7 @@ function JoinInvite({
 
   if (load.kind === "loading") {
     return (
-      <AccountLayout title="Opening invite…" lede="One moment.">
+      <AccountLayout roomIcon="clock" title="Opening invite…" lede={<span role="status">Checking the invite link.</span>}>
         {null}
       </AccountLayout>
     );
@@ -158,10 +161,10 @@ function JoinInvite({
 
   if (load.kind === "failed") {
     return (
-      <AccountLayout title="Could not open this invite" lede="Check your connection and try again.">
-        <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+      <AccountLayout roomIcon="wifiOff" title="Could not open this invite" lede="Check your connection and try again.">
+        <PressButton type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
           Try again
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -185,27 +188,27 @@ function JoinInvite({
 
   if (joined) {
     return (
-      <AccountLayout title="Save your guest recovery code" lede="Keep this code private. Anyone with it can return as you while this huddle is open.">
+      <AccountLayout roomIcon="join" title="Save your guest recovery code" lede="Keep this code private. Anyone with it can return as you while this huddle is open.">
         <label className="f">
           Recovery code
           <input readOnly value={joined.recoveryCode} onFocus={(e) => e.target.select()} />
           <small>Use it on the sign-in page after signing out or switching devices.</small>
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" disabled={busy}
+        <PressButton type="button" className="btn btn--primary" disabled={busy}
           onClick={() => attempt(() => onGuestJoined(joined.workspaceId), "Could not open the workspace.")}>
           Open {workspaceName}
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
 
   if (currentUser && memberOf.includes(workspaceId)) {
     return (
-      <AccountLayout title={`You're already in ${workspaceName}`} lede="Pick up where you left off.">
-        <button type="button" className="btn btn--primary" onClick={() => onOpenWorkspace(workspaceId)}>
-          Open {workspaceName}
-        </button>
+      <AccountLayout roomIcon="check" title={workspaceName} lede="You’re already in this huddle.">
+        <PressButton type="button" className="btn btn--primary" onClick={() => onOpenWorkspace(workspaceId)}>
+          Open huddle
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -213,34 +216,35 @@ function JoinInvite({
   if (currentUser?.isGuest) {
     return (
       <AccountLayout
+        roomIcon="join"
         title={`Join ${workspaceName}`}
-        lede="You are a guest in another huddle. A guest belongs to one huddle, so you have to leave that one first. Save your recovery code from Profile first if you want to return."
+        lede="You’re a guest in another huddle. Save your recovery code from Profile before leaving if you want to return."
       >
         <FormError message={error} />
-        <button
+        <PressButton
           type="button"
           className="btn btn--primary"
           disabled={busy}
           onClick={() => attempt(onSignOut, "Could not sign out.")}
         >
           Leave and join this one
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
 
   if (currentUser) {
     return (
-      <AccountLayout title={`Join ${workspaceName}`} lede="You'll join every channel in it.">
+      <AccountLayout roomIcon="join" title={`Join ${workspaceName}`} lede="You'll join every channel in it.">
         <FormError message={error} />
-        <button
+        <PressButton
           type="button"
           className="btn btn--primary"
           disabled={busy}
           onClick={() => attempt(() => onJoin(token), "That invite did not work.")}
         >
           {busy ? "Joining…" : `Join as ${currentUser.username}`}
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -264,38 +268,40 @@ function JoinInvite({
   }
 
   return (
-    <AccountLayout title={`Join ${workspaceName}`} lede="Pick a name. No account needed.">
+    <AccountLayout roomIcon="join" title={workspaceName} lede="Choose a display name to join as a guest.">
       <form onSubmit={handleGuestJoin}>
         <label className="f">
-          Your name
+          Display name
           <input
             type="text"
             name="displayName"
             placeholder="Sam"
             autoComplete="nickname"
+            aria-describedby="guest-name-hint"
+            aria-invalid={tooLong}
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
           />
-          <small>
+          <small id="guest-name-hint">
             {tooLong
               ? `Use ${MAX_DISPLAY_NAME_LENGTH} characters or fewer.`
-              : "Shown to everyone in this huddle."}
+              : "Everyone in the huddle will see this name."}
           </small>
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" type="submit" disabled={busy || !cleaned || tooLong}>
+        <PressButton className="btn btn--primary" type="submit" disabled={busy || !cleaned || tooLong}>
           {busy ? "Joining…" : "Join as a guest"}
-        </button>
+        </PressButton>
       </form>
+      <p className="room-entry__note">You’ll get a private recovery code when you join.</p>
       <p className="fine">
         <a href="#/join">Return with a guest recovery code</a>
       </p>
       <p className="fine">
-        Have an account?{" "}
         <button type="button" onClick={onSignIn}>
-          Sign in to join with it
+          Join with your account
         </button>
       </p>
     </AccountLayout>
