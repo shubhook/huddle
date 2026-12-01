@@ -10,6 +10,7 @@ import {
   type WorkspaceLifetime,
 } from "@/lib/api";
 import { clearPendingRoomName, readPendingRoomName } from "@/lib/pendingRoom";
+import { PressButton } from "@/components/account/PressButton";
 
 /** What the "Ends after" choice means once created, for the invite step. */
 function lifetimeNote(expiresIn: WorkspaceLifetime): string {
@@ -76,9 +77,9 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
             works for 7 days at most. {lifetimeNote(created.expiresIn)}
           </p>
         )}
-        <button type="button" className="btn btn--primary" onClick={() => onDone(created.id)}>
+        <PressButton type="button" className="btn btn--primary" onClick={() => onDone(created.id)}>
           Enter workspace
-        </button>
+        </PressButton>
         <p className="fine">
           <button type="button" onClick={() => onDone(created.id)}>
             I’ll do this later
@@ -123,9 +124,9 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
           <small>When it ends, the workspace and every message in it are deleted for good.</small>
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" type="submit" disabled={busy || !name.trim()}>
+        <PressButton className="btn btn--primary" type="submit" disabled={busy || !name.trim()}>
           {busy ? "Creating…" : "Create workspace"}
-        </button>
+        </PressButton>
       </form>
     </AccountLayout>
   );

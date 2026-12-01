@@ -20,7 +20,6 @@ body:has(.landing) {
   --line: #ffffff24;
 
   --l-pixel: "Geist Pixel", var(--font-mono);
-  --l-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --l-col: min(1180px, calc(100% - 32px));
   --l-pad: 24px;
 
@@ -71,13 +70,7 @@ body:has(.landing) {
       color: var(--ink);
     }
 
-    .note__go:hover {
-      background: #0f2bc0;
-    }
 
-    .note__go:hover svg {
-      transform: translateX(2px);
-    }
   }
 
   :focus-visible {
@@ -90,15 +83,8 @@ body:has(.landing) {
     position: sticky;
     top: 0;
     z-index: 20;
+    /* Background and border fade in on scroll (Motion, in Navbar.tsx). */
     border-bottom: 1px solid transparent;
-    transition:
-      border-color 200ms ease,
-      background-color 200ms ease;
-  }
-
-  .nav.is-scrolled {
-    background: var(--page);
-    border-color: var(--line);
   }
 
   .nav__in {
@@ -186,14 +172,8 @@ body:has(.landing) {
     box-sizing: border-box;
     background: #fff;
     color: #1435e2;
-    transform: rotate(-2deg);
+    /* Tilt and straighten-on-focus are animated with Motion (Hero.tsx). */
     transform-origin: 0 100%;
-    transition: transform 220ms var(--l-ease-out);
-  }
-
-  /* Straighten the note once someone starts typing in it. */
-  .note:focus-within {
-    transform: rotate(0deg);
   }
 
   .note::after {
@@ -254,9 +234,6 @@ body:has(.landing) {
     background: #1435e2;
     color: #fff;
     font-size: 15px;
-    transition:
-      transform 160ms var(--l-ease-out),
-      background-color 150ms ease;
   }
 
   .note__go svg {
@@ -265,11 +242,6 @@ body:has(.landing) {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.75;
-    transition: transform 160ms var(--l-ease-out);
-  }
-
-  .note__go:active {
-    transform: scale(0.97);
   }
 
   /* Footer */
@@ -303,23 +275,6 @@ body:has(.landing) {
     transition: color 150ms ease;
   }
 
-  /* Motion. The hero rises once on load. */
-  .rise {
-    animation: l-rise 600ms var(--l-ease-out) var(--d, 0ms) both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rise {
-      animation-name: l-fade;
-    }
-
-    .note,
-    .note__go,
-    .note__go svg {
-      transition-property: background-color;
-    }
-  }
-
   @media (max-width: 860px) {
     .hero {
       grid-template-columns: 1fr;
@@ -351,18 +306,5 @@ body:has(.landing) {
     .foot__links {
       margin-left: 0;
     }
-  }
-}
-
-@keyframes l-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes l-fade {
-  from {
-    opacity: 0;
   }
 }

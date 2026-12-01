@@ -1,6 +1,7 @@
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
-import { LogoMark } from "@/components/ui/LogoMark";
+import { BrandLink } from "@/components/ui/BrandLink";
 
 interface NavbarProps {
   onOpenApp?: () => void;
@@ -17,20 +18,22 @@ export function Navbar({ onOpenApp }: NavbarProps) {
   }, []);
 
   return (
-    <header className={scrolled ? "nav is-scrolled" : "nav"}>
+    <motion.header
+      className="nav"
+      initial={false}
+      animate={{
+        backgroundColor: scrolled ? "#1435e2" : "rgba(20, 53, 226, 0)",
+        borderBottomColor: scrolled ? "rgba(255, 255, 255, 0.14)" : "rgba(255, 255, 255, 0)",
+      }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+    >
       <div className="nav__in">
-        <a
-          className="logo"
-          href="#/"
-          aria-label="Huddle home"
+        <BrandLink
           onClick={(e) => {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
-        >
-          <LogoMark on="blue" />
-          huddle
-        </a>
+        />
         <div className="nav__end">
           <a
             className="l-link"
@@ -44,6 +47,6 @@ export function Navbar({ onOpenApp }: NavbarProps) {
           </a>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

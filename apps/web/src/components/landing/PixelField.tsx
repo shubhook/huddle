@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 import "@/components/landing/field.css";
 
@@ -17,6 +18,7 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => 
 
 export function PixelField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -103,7 +105,7 @@ export function PixelField() {
 
     resize();
     draw(0);
-    canvas.dataset.ready = "";
+    setReady(true);
 
     const sizeObserver = new ResizeObserver(() => {
       resize();
@@ -130,7 +132,13 @@ export function PixelField() {
 
   return (
     <div className="field" aria-hidden>
-      <canvas ref={canvasRef} />
+      {/* Fades in once the first frame is drawn; kept dim behind the content. */}
+      <motion.canvas
+        ref={canvasRef}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: ready ? 0.55 : 0 }}
+        transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+      />
     </div>
   );
 }

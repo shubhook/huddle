@@ -19,7 +19,6 @@ body:has(.flow) {
   --f-muted: #6b6b76;
   --f-line: #dcdce4;
   --f-pixel: "Geist Pixel", var(--font-mono);
-  --f-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Fill the window and center the card in it. overflow clips the tall pixel
      field, so the page only scrolls when the card itself doesn't fit. */
@@ -120,13 +119,7 @@ body:has(.flow) {
     background: #fff;
     color: var(--f-ink);
     font-size: 15px;
-    transition:
-      transform 160ms var(--f-ease-out),
-      border-color 150ms ease;
-  }
-
-  .gh:active {
-    transform: scale(0.97);
+    transition: border-color 150ms ease;
   }
 
   .or {
@@ -202,9 +195,7 @@ body:has(.flow) {
     border-radius: 0;
     font-size: 15px;
     font-weight: 400;
-    transition:
-      transform 160ms var(--f-ease-out),
-      background-color 150ms ease;
+    transition: background-color 150ms ease;
   }
 
   .sheet .btn--primary {
@@ -213,13 +204,8 @@ body:has(.flow) {
     box-shadow: none;
   }
 
-  .sheet .btn:active {
-    transform: scale(0.97);
-  }
-
   .sheet .btn:disabled {
     opacity: 0.6;
-    transform: none;
   }
 
   .fine {
@@ -302,13 +288,6 @@ body:has(.flow) {
     font-size: 13px;
     line-height: 1.5;
     color: var(--f-muted);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .gh,
-    .sheet .btn {
-      transition-property: border-color, background-color;
-    }
   }
 
   @media (max-width: 560px) {

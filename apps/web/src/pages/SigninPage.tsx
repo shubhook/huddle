@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { AccountLayout, FormError, GithubButton } from "@/components/account/AccountLayout";
+import { PressButton } from "@/components/account/PressButton";
 
 interface SigninPageProps {
   onSubmit: (values: { email: string; password: string }) => Promise<void>;
@@ -52,9 +53,9 @@ export function SigninPage({ onSubmit, onSignUp, error }: SigninPageProps) {
           />
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" type="submit" disabled={busy}>
+        <PressButton className="btn btn--primary" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
-        </button>
+        </PressButton>
       </form>
       <p className="fine">
         New here?{" "}

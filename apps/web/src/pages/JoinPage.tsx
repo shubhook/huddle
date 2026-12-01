@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { inviteCodeFromHash } from "@/lib/hashRoute";
 import { HuddleEndedPage } from "@/pages/HuddleEndedPage";
+import { PressButton } from "@/components/account/PressButton";
 
 interface JoinPageProps {
   currentUser: CurrentUser | null;
@@ -76,9 +77,9 @@ function PasteInvite() {
             required
           />
         </label>
-        <button className="btn btn--primary" type="submit" disabled={!invite.trim()}>
+        <PressButton className="btn btn--primary" type="submit" disabled={!invite.trim()}>
           Open invite
-        </button>
+        </PressButton>
       </form>
     </AccountLayout>
   );
@@ -128,9 +129,9 @@ function JoinInvite({
   if (load.kind === "failed") {
     return (
       <AccountLayout title="Could not open this invite" lede="Check your connection and try again.">
-        <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
+        <PressButton type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
           Try again
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -155,9 +156,9 @@ function JoinInvite({
   if (currentUser && memberOf.includes(workspaceId)) {
     return (
       <AccountLayout title={`You're already in ${workspaceName}`} lede="Pick up where you left off.">
-        <button type="button" className="btn btn--primary" onClick={() => onOpenWorkspace(workspaceId)}>
+        <PressButton type="button" className="btn btn--primary" onClick={() => onOpenWorkspace(workspaceId)}>
           Open {workspaceName}
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -169,14 +170,14 @@ function JoinInvite({
         lede="You are a guest in another huddle. A guest belongs to one huddle, so you have to leave that one first. You cannot get back into it afterwards."
       >
         <FormError message={error} />
-        <button
+        <PressButton
           type="button"
           className="btn btn--primary"
           disabled={busy}
           onClick={() => attempt(onSignOut, "Could not sign out.")}
         >
           Leave and join this one
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -185,14 +186,14 @@ function JoinInvite({
     return (
       <AccountLayout title={`Join ${workspaceName}`} lede="You'll join every channel in it.">
         <FormError message={error} />
-        <button
+        <PressButton
           type="button"
           className="btn btn--primary"
           disabled={busy}
           onClick={() => attempt(() => onJoin(token), "That invite did not work.")}
         >
           {busy ? "Joining…" : `Join as ${currentUser.username}`}
-        </button>
+        </PressButton>
       </AccountLayout>
     );
   }
@@ -238,9 +239,9 @@ function JoinInvite({
           </small>
         </label>
         <FormError message={error} />
-        <button className="btn btn--primary" type="submit" disabled={busy || !cleaned || tooLong}>
+        <PressButton className="btn btn--primary" type="submit" disabled={busy || !cleaned || tooLong}>
           {busy ? "Joining…" : "Join as a guest"}
-        </button>
+        </PressButton>
       </form>
       <p className="fine">
         Have an account?{" "}

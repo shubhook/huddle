@@ -1,9 +1,11 @@
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { PixelField } from "@/components/landing/PixelField";
-import { LogoMark } from "@/components/ui/LogoMark";
+import { BrandLink } from "@/components/ui/BrandLink";
 import { Icon } from "@/components/ui/Icon";
 import { startGithubLogin } from "@/lib/api";
+import { PRESS, PRESS_TRANSITION, rise } from "@/lib/motion";
 import "@/components/account/account.css";
 
 interface AccountLayoutProps {
@@ -21,16 +23,13 @@ export function AccountLayout({ title, lede, children }: AccountLayoutProps) {
     <div className="flow">
       <PixelField />
       <header className="flow__top">
-        <a className="logo" href="#/" aria-label="Huddle home">
-          <LogoMark on="blue" />
-          huddle
-        </a>
+        <BrandLink />
       </header>
-      <section className="sheet">
+      <motion.section className="sheet" {...rise(0.08)}>
         <h1>{title}</h1>
         <p className="lede">{lede}</p>
         {children}
-      </section>
+      </motion.section>
     </div>
   );
 }
@@ -38,10 +37,16 @@ export function AccountLayout({ title, lede, children }: AccountLayoutProps) {
 export function GithubButton() {
   return (
     <>
-      <button type="button" className="gh" onClick={() => startGithubLogin()}>
+      <motion.button
+        type="button"
+        className="gh"
+        whileTap={PRESS}
+        transition={PRESS_TRANSITION}
+        onClick={() => startGithubLogin()}
+      >
         <Icon name="github" />
         Continue with GitHub
-      </button>
+      </motion.button>
       <div className="or">or</div>
     </>
   );
