@@ -192,13 +192,6 @@ body:has(.landing) {
     color: var(--muted-2);
   }
 
-  .hero__facts span {
-    display: block;
-    margin-top: 16px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
   .hero__art {
     grid-area: art;
     position: relative;

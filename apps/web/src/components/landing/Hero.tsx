@@ -52,7 +52,6 @@ export function Hero({ onGetStarted }: HeroProps) {
       </div>
       <div className="hero__facts rise" style={{ "--d": "140ms" } as CSSProperties}>
         <p>Built for the conversation, not the record of it.</p>
-        <span>Free. Runs in the browser.</span>
       </div>
     </section>
   );
