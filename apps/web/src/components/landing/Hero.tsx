@@ -44,7 +44,7 @@ export function Hero({ onGetStarted }: HeroProps) {
   return (
     <section className="hero">
       <h1 className="hero__title rise">
-        A group chat with an end date
+        Temporary group chat
       </h1>
       <div className="hero__art rise" style={{ "--d": "80ms" } as CSSProperties}>
         <PixelBubble />
