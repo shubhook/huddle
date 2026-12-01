@@ -48,7 +48,7 @@ export function SignupPage({ onSubmit, onSignIn, error }: SignupPageProps) {
           <input
             type="email"
             name="email"
-            placeholder="you@studio.dev"
+            placeholder="you@example.com"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}

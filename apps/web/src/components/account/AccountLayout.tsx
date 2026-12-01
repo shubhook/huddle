@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { PixelField } from "@/components/landing/PixelField";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Icon } from "@/components/ui/Icon";
 import { startGithubLogin } from "@/lib/api";
@@ -11,13 +12,17 @@ interface AccountLayoutProps {
   children: ReactNode;
 }
 
-/** Logo bar and a narrow sheet: the frame for sign-in, sign-up and setup screens. */
+/**
+ * The frame for sign-in, sign-up and setup screens: the landing's blue page
+ * and pixel field, with the form on a white card shaped like a chat bubble.
+ */
 export function AccountLayout({ title, lede, children }: AccountLayoutProps) {
   return (
     <div className="flow">
+      <PixelField />
       <header className="flow__top">
         <a className="logo" href="#/" aria-label="Huddle home">
-          <LogoMark />
+          <LogoMark on="blue" />
           huddle
         </a>
       </header>

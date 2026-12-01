@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import "@/components/landing/field.css";
+
 // Decorative background behind the hero: a grid of small white squares at low
 // opacity. Slow waves set how bright each square is, an ordered dither turns
 // that into a pixel pattern, and squares near the cursor light up.

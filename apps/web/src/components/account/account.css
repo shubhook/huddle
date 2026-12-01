@@ -1,47 +1,104 @@
-/* Account screens, ported from design/flows.css. */
+/*
+ * Account screens: sign-in, sign-up, room setup, join and ended.
+ *
+ * Same look as the landing: blue page, pixel field, Geist Pixel, square
+ * corners, no shadows. The form sits on a white card with a speech-bubble
+ * tail, like the room note on the landing. Spacing is on a 4px grid.
+ */
+
+html:has(.flow),
+body:has(.flow) {
+  background: #1435e2;
+}
 
 .flow {
-  min-height: 100vh;
-  background: var(--page);
-  color: var(--body);
+  /* --page feeds the pixel field's grid lines. */
+  --page: #1435e2;
+  --f-blue: #1435e2;
+  --f-ink: #1b1b1b;
+  --f-muted: #6b6b76;
+  --f-line: #dcdce4;
+  --f-pixel: "Geist Pixel", var(--font-mono);
+  --f-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  .flow__top {
-    display: flex;
-    align-items: center;
-    height: 68px;
-    padding: 0 28px;
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 96px;
+  box-sizing: border-box;
+  background: var(--page);
+  font-family: var(--f-pixel);
+
+  input,
+  select,
+  button {
+    font-family: var(--f-pixel);
+    font-weight: 400;
   }
 
+  .flow__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 60px;
+    padding: 0 24px;
+  }
+
+  .flow__top .logo {
+    color: #fff;
+    font-family: var(--f-pixel);
+    font-weight: 400;
+  }
+
+  /* The card */
   .sheet {
-    width: min(380px, calc(100% - 40px));
-    margin: 8vh auto 80px;
+    position: relative;
+    z-index: 1;
+    width: min(400px, calc(100% - 32px));
+    margin: 12vh auto 0;
+    padding: 32px 28px 28px;
+    box-sizing: border-box;
+    background: #fff;
+    color: var(--f-ink);
+  }
+
+  /* Speech-bubble tail, bottom left, the same as the landing's room note. */
+  .sheet::after {
+    content: "";
+    position: absolute;
+    left: 24px;
+    bottom: -16px;
+    border-top: 16px solid #fff;
+    border-right: 16px solid transparent;
   }
 
   .sheet h1 {
-    margin: 28px 0 0;
-    font-size: 30px;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    color: var(--ink);
+    margin: 0;
+    font-family: var(--f-pixel);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--f-blue);
   }
 
   .lede {
-    margin: 10px 0 0;
-    font-size: 15.5px;
+    margin: 8px 0 0;
+    font-size: 15px;
     line-height: 1.5;
-    color: var(--muted-2);
+    color: var(--f-muted);
   }
 
   .lede b {
-    color: var(--ink);
-    font-weight: 500;
+    color: var(--f-ink);
+    font-weight: 400;
   }
 
   .sheet form {
-    margin-top: 22px;
+    margin-top: 24px;
   }
 
+  /* GitHub */
   .gh {
     display: flex;
     align-items: center;
@@ -49,27 +106,27 @@
     gap: 8px;
     width: 100%;
     height: 44px;
-    margin-top: 22px;
-    border-radius: 12px;
-    border: 1px solid var(--line-2);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 14.5px;
-    font-weight: 500;
-    box-shadow: var(--shadow-soft);
+    margin-top: 24px;
+    border: 1px solid var(--f-line);
+    background: #fff;
+    color: var(--f-ink);
+    font-size: 15px;
+    transition:
+      transform 160ms var(--f-ease-out),
+      border-color 150ms ease;
   }
 
-  .gh:hover {
-    border-color: #ddd;
+  .gh:active {
+    transform: scale(0.97);
   }
 
   .or {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 18px 0 0;
-    color: var(--muted);
-    font-size: 12.5px;
+    margin: 20px 0 0;
+    color: var(--f-muted);
+    font-size: 12px;
   }
 
   .or::before,
@@ -77,90 +134,138 @@
     content: "";
     flex: 1;
     height: 1px;
-    background: var(--line);
+    background: var(--f-line);
   }
 
+  /* Fields */
   .f {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 14px;
-    font-size: 13px;
-    color: var(--muted-2);
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--f-muted);
   }
 
   .f input,
   .f select {
     height: 44px;
     padding: 0 12px;
-    border-radius: 12px;
-    border: 1px solid var(--line-2);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 15px;
+    border: 1px solid var(--f-line);
+    border-radius: 0;
+    background: #fff;
+    color: var(--f-ink);
+    font-size: 16px;
     outline: none;
+    transition: border-color 150ms ease;
+  }
+
+  .f input::placeholder {
+    color: #9b9ba6;
   }
 
   .f input:focus,
   .f select:focus {
-    border-color: #b9cff8;
-    box-shadow: 0 0 0 4px #2563eb14;
+    border-color: var(--f-blue);
   }
 
   .f small {
-    font-size: 12.5px;
-    color: var(--muted);
+    font-size: 12px;
+    color: var(--f-muted);
   }
 
   .error {
-    margin: 14px 0 0;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid #f5c2c4;
+    margin: 16px 0 0;
+    padding: 12px;
+    border: 1px solid #f0b4b7;
     background: #fff5f5;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.45;
     color: #b3261e;
   }
 
+  /* Main button: blue, square, flat. Overrides the app's gradient button. */
   .sheet .btn {
     width: 100%;
-    margin-top: 18px;
+    height: 44px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 400;
+    transition:
+      transform 160ms var(--f-ease-out),
+      background-color 150ms ease;
+  }
+
+  .sheet .btn--primary {
+    background: var(--f-blue);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .sheet .btn:active {
+    transform: scale(0.97);
+  }
+
+  .sheet .btn:disabled {
+    opacity: 0.6;
+    transform: none;
   }
 
   .fine {
-    margin: 18px 0 0;
+    margin: 20px 0 0;
     text-align: center;
     font-size: 14px;
-    color: var(--muted);
+    color: var(--f-muted);
   }
 
   .fine button {
     padding: 0;
     border: 0;
     background: none;
-    color: var(--ink);
+    color: var(--f-blue);
     font-size: inherit;
-    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: #1435e266;
   }
 
-  .fine button:hover {
-    color: var(--blue);
+  @media (hover: hover) and (pointer: fine) {
+    .gh:hover {
+      border-color: var(--f-blue);
+    }
+
+    .sheet .btn--primary:hover:not(:disabled) {
+      background: #0f2bc0;
+    }
+
+    .fine button:hover {
+      text-decoration-color: var(--f-blue);
+    }
   }
 
+  :focus-visible {
+    outline: 2px solid var(--f-blue);
+    outline-offset: 2px;
+  }
+
+  .flow__top :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Invite link on the setup screen */
   .invite-box {
     display: flex;
     align-items: center;
     gap: 8px;
     height: 48px;
-    margin-top: 22px;
-    padding: 0 6px 0 14px;
-    border-radius: 12px;
-    border: 1px solid var(--line-2);
-    background: var(--surface-soft);
-    font-family: var(--font-mono);
+    margin-top: 24px;
+    padding: 0 4px 0 12px;
+    border: 1px solid var(--f-line);
+    background: #f6f6f9;
     font-size: 13px;
-    color: var(--ink);
+    color: var(--f-ink);
   }
 
   .invite-box span {
@@ -171,15 +276,12 @@
   }
 
   .invite-box button {
-    height: 34px;
+    height: 36px;
     padding: 0 12px;
     border: 0;
-    border-radius: 9px;
-    background: var(--ink);
+    background: var(--f-blue);
     color: #fff;
-    font-family: var(--font-sans);
     font-size: 13px;
-    font-weight: 500;
   }
 
   .invite-box button:disabled {
@@ -187,9 +289,23 @@
   }
 
   .note {
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 13px;
     line-height: 1.5;
-    color: var(--muted);
+    color: var(--f-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gh,
+    .sheet .btn {
+      transition-property: border-color, background-color;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sheet {
+      margin-top: 32px;
+      padding: 24px 20px 20px;
+    }
   }
 }

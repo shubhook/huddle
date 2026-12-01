@@ -24,7 +24,7 @@ export function SigninPage({ onSubmit, onSignUp, error }: SigninPageProps) {
   }
 
   return (
-    <AccountLayout title="Welcome back" lede="Sign in with email or GitHub.">
+    <AccountLayout title="Sign in" lede="Use your email or GitHub.">
       <GithubButton />
       <form onSubmit={handleSubmit}>
         <label className="f">
@@ -32,7 +32,7 @@ export function SigninPage({ onSubmit, onSignUp, error }: SigninPageProps) {
           <input
             type="email"
             name="email"
-            placeholder="you@studio.dev"
+            placeholder="you@example.com"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
