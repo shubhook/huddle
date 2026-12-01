@@ -31,6 +31,9 @@ function RoomNote({ onGetStarted }: HeroProps) {
         />
         <button type="submit" className="note__go">
           Create
+          <svg viewBox="0 0 16 16" aria-hidden>
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
         </button>
       </div>
     </form>
@@ -41,7 +44,7 @@ export function Hero({ onGetStarted }: HeroProps) {
   return (
     <section className="hero">
       <h1 className="hero__title rise">
-        Chat rooms that delete themselves
+        A group chat with an end date
       </h1>
       <div className="hero__art rise" style={{ "--d": "80ms" } as CSSProperties}>
         <PixelBubble />
@@ -49,9 +52,9 @@ export function Hero({ onGetStarted }: HeroProps) {
       </div>
       <div className="hero__facts rise" style={{ "--d": "140ms" } as CSSProperties}>
         <p>
-          Friends join from a link with just a name. The room deletes itself
-          after 1 hour, 24 hours or 7 days, or when you delete it. Then every
-          message is gone, for everyone.
+          Share a link. Friends join with a name, no account. The room deletes
+          itself after 1 hour, 24 hours or 7 days, and takes every message
+          with it.
         </p>
         <span>Free. Runs in the browser.</span>
       </div>

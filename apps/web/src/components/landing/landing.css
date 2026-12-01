@@ -19,14 +19,21 @@ body:has(.landing) {
   --muted-2: #dbe4fe;
   --line: #ffffff24;
 
+  --l-pixel: "Geist Pixel", var(--font-mono);
   --l-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --l-col: min(1180px, calc(100% - 32px));
-  --l-pad: clamp(20px, 4vw, 48px);
+  --l-pad: 24px;
 
   position: relative;
   min-height: 100vh;
   background: var(--page);
   color: var(--body);
+  /* Geist Pixel everywhere on the landing; it only ships one weight. */
+  font-family: var(--l-pixel);
+
+  @media (min-width: 861px) {
+    --l-pad: 48px;
+  }
 
   /* Pixel field behind everything. It fades out toward the bottom. */
   .field {
@@ -70,16 +77,23 @@ body:has(.landing) {
 
   h1 {
     margin: 0;
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--l-pixel);
+    font-weight: 400;
     color: var(--ink);
+  }
+
+  .logo,
+  input,
+  button {
+    font-family: var(--l-pixel);
+    font-weight: 400;
   }
 
   .l-link {
     display: inline-flex;
     align-items: center;
-    height: 34px;
-    padding: 0 6px;
+    height: 36px;
+    padding: 0 8px;
     font-size: 14px;
     color: var(--muted-2);
     transition: color 150ms ease;
@@ -93,6 +107,10 @@ body:has(.landing) {
 
     .note__go:hover {
       background: #0f2bc0;
+    }
+
+    .note__go:hover svg {
+      transform: translateX(2px);
     }
   }
 
@@ -155,9 +173,9 @@ body:has(.landing) {
   .hero__title {
     grid-area: title;
     align-self: end;
-    font-size: clamp(44px, 5.2vw, 76px);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+    font-size: clamp(44px, 5.6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
   .hero__facts {
@@ -176,7 +194,6 @@ body:has(.landing) {
   .hero__facts span {
     display: block;
     margin-top: 16px;
-    font-family: var(--font-mono);
     font-size: 12px;
     color: var(--muted);
   }
@@ -203,50 +220,58 @@ body:has(.landing) {
     bottom: 4%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    width: min(380px, 88%);
-    padding: 14px 16px 16px;
+    gap: 8px;
+    width: min(400px, 90%);
+    padding: 16px 16px 16px 20px;
     box-sizing: border-box;
     background: #fff;
     color: #1435e2;
-    transform: rotate(-3deg);
+    transform: rotate(-2deg);
+    transform-origin: 0 100%;
+    transition: transform 220ms var(--l-ease-out);
+  }
+
+  /* Straighten the note once someone starts typing in it. */
+  .note:focus-within {
+    transform: rotate(0deg);
   }
 
   .note::after {
     content: "";
     position: absolute;
-    left: 22px;
-    bottom: -10px;
-    border-top: 10px solid #fff;
-    border-right: 10px solid transparent;
+    left: 20px;
+    bottom: -16px;
+    border-top: 16px solid #fff;
+    border-right: 16px solid transparent;
   }
 
   .note label {
-    font-family: var(--font-mono);
     font-size: 12px;
+    color: #1435e2b3;
   }
 
+  /* Input and button share one bottom edge, so the button sits on the line. */
   .note__row {
     display: flex;
-    gap: 10px;
+    align-items: flex-end;
+    gap: 12px;
   }
 
   .note input {
     flex: 1;
     min-width: 0;
-    height: 42px;
-    padding: 0;
+    height: 44px;
+    padding: 0 0 4px;
     border: 0;
-    border-bottom: 1px solid #1435e233;
+    border-bottom: 2px solid #1435e226;
     background: transparent;
     color: #1435e2;
     font-size: 24px;
-    font-weight: 550;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
   }
 
   .note input::placeholder {
-    color: #1435e266;
+    color: #1435e28c;
   }
 
   .note input:focus {
@@ -259,17 +284,28 @@ body:has(.landing) {
   }
 
   .note__go {
+    display: inline-flex;
     flex: none;
-    height: 42px;
-    padding: 0 16px;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 12px 0 16px;
     border: 0;
     background: #1435e2;
     color: #fff;
     font-size: 15px;
-    font-weight: 500;
     transition:
       transform 160ms var(--l-ease-out),
       background-color 150ms ease;
+  }
+
+  .note__go svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    transition: transform 160ms var(--l-ease-out);
   }
 
   .note__go:active {
@@ -317,7 +353,9 @@ body:has(.landing) {
       animation-name: l-fade;
     }
 
-    .note__go {
+    .note,
+    .note__go,
+    .note__go svg {
       transition-property: background-color;
     }
   }
