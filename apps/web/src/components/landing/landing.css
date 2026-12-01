@@ -2,8 +2,8 @@
  * Landing page. Nested under .landing so class names never reach the
  * account or chat screens.
  *
- * Layout: one centered column with hairline rails on both sides. Each section
- * starts with a rule, and a small "+" sits where the rule meets a rail.
+ * One screen: the headline and facts on the left, the pixel speech bubble on
+ * the right with the room form pinned to it. Square corners, flat surfaces.
  */
 
 html:has(.landing),
@@ -12,28 +12,23 @@ body:has(.landing) {
 }
 
 .landing {
-  /* Blue theme. The landing redefines the shared color tokens. */
   --page: #1435e2;
   --ink: #ffffff;
   --body: #e8eeff;
   --muted: #bfcefc;
   --muted-2: #dbe4fe;
   --line: #ffffff24;
-  --line-2: #ffffff38;
-  --surface: #ffffff0f;
-  --surface-soft: #ffffff1a;
 
-  --l-ink: #171717;
   --l-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --l-col: min(1080px, calc(100% - 32px));
-  --l-pad: clamp(20px, 5vw, 56px);
+  --l-col: min(1180px, calc(100% - 32px));
+  --l-pad: clamp(20px, 4vw, 48px);
 
   position: relative;
   min-height: 100vh;
   background: var(--page);
   color: var(--body);
 
-  /* Pixel field behind the hero. It fades out below the first screen. */
+  /* Pixel field behind everything. It fades out toward the bottom. */
   .field {
     position: absolute;
     inset: 0 0 auto;
@@ -51,8 +46,9 @@ body:has(.landing) {
     transition: opacity 800ms var(--l-ease-out);
   }
 
+  /* Dimmer than the bubble, so the bubble is the one thing that stands out. */
   .field canvas[data-ready] {
-    opacity: 1;
+    opacity: 0.55;
   }
 
   /* Page-colored grid lines split the scaled-up pixels into squares. */
@@ -72,72 +68,31 @@ body:has(.landing) {
     z-index: 1;
   }
 
-  h1,
-  h2,
-  h3 {
+  h1 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
     color: var(--ink);
   }
 
-  /* Buttons (landing only, the app keeps its own) */
-  .l-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 42px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 0;
-    background: #fff;
-    color: #1435e2;
-    font-size: 15px;
-    font-weight: 500;
-    white-space: nowrap;
-    transition:
-      transform 160ms var(--l-ease-out),
-      background-color 150ms ease;
-  }
-
-  .l-btn:active {
-    transform: scale(0.97);
-  }
-
-  .l-btn--lg {
-    height: 48px;
-    padding: 0 24px;
-    font-size: 16px;
-    border-radius: 0;
-  }
-
-  .l-btn--sm {
-    height: 34px;
-    padding: 0 13px;
-    font-size: 14px;
-    border-radius: 0;
-  }
-
   .l-link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    height: 42px;
+    height: 34px;
     padding: 0 6px;
-    font-size: 15px;
+    font-size: 14px;
     color: var(--muted-2);
     transition: color 150ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .l-btn:hover {
-      background: #eef3ff;
-    }
-
     .l-link:hover,
     .foot__links a:hover {
       color: var(--ink);
+    }
+
+    .note__go:hover {
+      background: #0f2bc0;
     }
   }
 
@@ -151,7 +106,6 @@ body:has(.landing) {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: transparent;
     border-bottom: 1px solid transparent;
     transition:
       border-color 200ms ease,
@@ -159,14 +113,13 @@ body:has(.landing) {
   }
 
   .nav.is-scrolled {
-    background: #1435e2;
+    background: var(--page);
     border-color: var(--line);
   }
 
   .nav__in {
     display: flex;
     align-items: center;
-    gap: 32px;
     width: var(--l-col);
     height: 60px;
     margin: 0 auto;
@@ -174,141 +127,153 @@ body:has(.landing) {
     box-sizing: border-box;
   }
 
-  .foot__links a {
-    transition: color 150ms ease;
-  }
-
   .nav__end {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     margin-left: auto;
   }
 
-  .nav .l-link {
-    height: 34px;
-    font-size: 14px;
-  }
-
-  /* Rails */
+  /* Rails: hairlines down both sides of the column. */
   .rails {
     width: var(--l-col);
     margin: 0 auto;
     border-inline: 1px solid var(--line);
   }
 
-  .section {
-    position: relative;
-    padding: 88px var(--l-pad);
-    border-top: 1px solid var(--line);
-    scroll-margin-top: 60px;
-  }
-
-  .section::before,
-  .section::after {
-    content: "";
-    position: absolute;
-    top: -5px;
-    width: 9px;
-    height: 9px;
-    background:
-      linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat,
-      linear-gradient(var(--muted), var(--muted)) center / 100% 1px no-repeat;
-    opacity: 0.55;
-  }
-
-  .section::before {
-    left: -5px;
-  }
-
-  .section::after {
-    right: -5px;
-  }
-
-  .section h2 {
-    font-size: clamp(26px, 3.4vw, 34px);
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-  }
-
   /* Hero */
   .hero {
-    padding: 112px var(--l-pad) 96px;
-    text-align: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title art"
+      "facts art";
+    align-content: center;
+    gap: 32px 40px;
+    min-height: calc(100svh - 60px);
+    padding: 40px var(--l-pad) 64px;
+    box-sizing: border-box;
   }
 
-  .hero h1 {
-    font-size: clamp(44px, 7.4vw, 80px);
-    line-height: 1;
+  .hero__title {
+    grid-area: title;
+    align-self: end;
+    font-size: clamp(44px, 5.2vw, 76px);
+    line-height: 0.98;
     letter-spacing: -0.045em;
   }
 
-  .mark {
-    position: relative;
-    display: inline-block;
-    padding: 0 0.12em 0.04em;
-    border: 1px dashed #ffffff73;
-    background: #ffffff14;
-    color: #fff;
+  .hero__facts {
+    grid-area: facts;
+    align-self: start;
   }
 
-  .mark i {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    background:
-      linear-gradient(#fff, #fff) center / 1px 100% no-repeat,
-      linear-gradient(#fff, #fff) center / 100% 1px no-repeat;
-  }
-
-  .mark i:nth-child(1) { top: -5px; left: -5px; }
-  .mark i:nth-child(2) { top: -5px; right: -5px; }
-  .mark i:nth-child(3) { bottom: -5px; left: -5px; }
-  .mark i:nth-child(4) { bottom: -5px; right: -5px; }
-
-  .hero p {
-    max-width: 440px;
-    text-wrap: balance;
-    margin: 24px auto 0;
+  .hero__facts p {
+    max-width: 400px;
+    margin: 0;
     font-size: 17px;
     line-height: 1.55;
     color: var(--muted-2);
   }
 
-  .hero__cta {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    margin-top: 32px;
-  }
-
-  .hero__note {
-    font-size: 13px;
+  .hero__facts span {
+    display: block;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
     color: var(--muted);
   }
 
-  /* Text that replaces other text: a short blur hides the swap. */
-  .swap {
-    animation: l-swap 220ms var(--l-ease-out);
+  .hero__art {
+    grid-area: art;
+    position: relative;
+    align-self: center;
+    aspect-ratio: 70 / 49;
+    width: 100%;
   }
 
-  /* Closing */
-  .closing {
-    padding-top: 112px;
-    padding-bottom: 112px;
-    text-align: center;
+  .pbubble {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
-  .closing h2 {
-    font-size: clamp(30px, 4.4vw, 44px);
-    letter-spacing: -0.035em;
+  /* The room form, pinned to the bubble like a note. */
+  .note {
+    position: absolute;
+    left: 6%;
+    bottom: 4%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    width: min(380px, 88%);
+    padding: 14px 16px 16px;
+    box-sizing: border-box;
+    background: #fff;
+    color: #1435e2;
+    transform: rotate(-3deg);
   }
 
-  .closing p {
-    margin: 12px 0 28px;
-    font-size: 16px;
-    color: var(--muted-2);
+  .note::after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    bottom: -10px;
+    border-top: 10px solid #fff;
+    border-right: 10px solid transparent;
+  }
+
+  .note label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .note__row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .note input {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #1435e233;
+    background: transparent;
+    color: #1435e2;
+    font-size: 24px;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+  }
+
+  .note input::placeholder {
+    color: #1435e266;
+  }
+
+  .note input:focus {
+    outline: none;
+    border-bottom-color: #1435e2;
+  }
+
+  .note :focus-visible {
+    outline-color: #1435e2;
+  }
+
+  .note__go {
+    flex: none;
+    height: 42px;
+    padding: 0 16px;
+    border: 0;
+    background: #1435e2;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      transform 160ms var(--l-ease-out),
+      background-color 150ms ease;
+  }
+
+  .note__go:active {
+    transform: scale(0.97);
   }
 
   /* Footer */
@@ -338,49 +303,46 @@ body:has(.landing) {
     margin-left: auto;
   }
 
-  /* Motion. The hero rises once on load; sections fade up once on scroll. */
+  .foot__links a {
+    transition: color 150ms ease;
+  }
+
+  /* Motion. The hero rises once on load. */
   .rise {
     animation: l-rise 600ms var(--l-ease-out) var(--d, 0ms) both;
   }
 
-  .reveal {
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 500ms var(--l-ease-out) var(--d, 0ms),
-      transform 500ms var(--l-ease-out) var(--d, 0ms);
-  }
-
-  .reveal.is-in {
-    opacity: 1;
-    transform: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .rise,
-    .swap {
+    .rise {
       animation-name: l-fade;
     }
 
-    .reveal {
-      transform: none;
-    }
-
-    .l-btn {
-      transition-property: none;
+    .note__go {
+      transition-property: background-color;
     }
   }
 
-
-  @media (max-width: 560px) {
+  @media (max-width: 860px) {
     .hero {
-      padding-top: 80px;
-      padding-bottom: 72px;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "title"
+        "art"
+        "facts";
+      gap: 24px;
+      min-height: 0;
+      padding-top: 48px;
     }
 
-    .section {
-      padding-top: 64px;
-      padding-bottom: 64px;
+    .note {
+      left: 4%;
+      width: min(380px, 92%);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .note input {
+      font-size: 20px;
     }
 
     .foot__in {
@@ -398,14 +360,6 @@ body:has(.landing) {
   from {
     opacity: 0;
     transform: translateY(12px);
-  }
-}
-
-@keyframes l-swap {
-  from {
-    opacity: 0;
-    filter: blur(2px);
-    transform: translateY(2px);
   }
 }
 

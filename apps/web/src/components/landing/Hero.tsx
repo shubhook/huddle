@@ -1,75 +1,60 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 
+import { PixelBubble } from "@/components/landing/PixelBubble";
 import { savePendingRoomName } from "@/lib/pendingRoom";
 
 interface HeroProps {
   onGetStarted?: () => void;
-  /** Idea 4: ask for the room name right here instead of a plain button. */
-  nameInput?: boolean;
-  /** Something to show beside the text, which turns the hero into a split. */
-  aside?: ReactNode;
 }
 
-function RoomNameForm({ onGetStarted }: { onGetStarted?: () => void }) {
+/** The white note on the bubble is the real form: name the room, create it. */
+function RoomNote({ onGetStarted }: HeroProps) {
   const [name, setName] = useState("");
   return (
     <form
-      className="namer"
+      className="note"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) savePendingRoomName(name.trim());
         onGetStarted?.();
       }}
     >
-      <input
-        aria-label="Name your room"
-        placeholder="Name your room, like Lisbon trip"
-        value={name}
-        maxLength={80}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <button type="submit" className="l-btn l-btn--lg">
-        Create a room
-      </button>
+      <label htmlFor="room-name">Name your room</label>
+      <div className="note__row">
+        <input
+          id="room-name"
+          value={name}
+          maxLength={80}
+          placeholder="Saturday football"
+          autoComplete="off"
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button type="submit" className="note__go">
+          Create
+        </button>
+      </div>
     </form>
   );
 }
 
-export function Hero({ onGetStarted, nameInput, aside }: HeroProps) {
+export function Hero({ onGetStarted }: HeroProps) {
   return (
-    <section className={aside ? "hero hero--split" : "hero"}>
-      <div className="hero__text">
-        <h1 className="rise">
-          <span className="mark">
-            Temporary
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <br />
-          chat rooms
-        </h1>
-        <p className="rise" style={{ "--d": "70ms" } as CSSProperties}>
-          Create a room and share the link. When you&apos;re done, delete it and
-          every message is gone.
-        </p>
-        <div className="hero__cta rise" style={{ "--d": "120ms" } as CSSProperties}>
-          {nameInput ? (
-            <RoomNameForm onGetStarted={onGetStarted} />
-          ) : (
-            <button type="button" className="l-btn l-btn--lg" onClick={onGetStarted}>
-              Create a room
-            </button>
-          )}
-          <span className="hero__note">Free. Friends only need a name to join.</span>
-        </div>
+    <section className="hero">
+      <h1 className="hero__title rise">
+        Chat rooms that delete themselves
+      </h1>
+      <div className="hero__art rise" style={{ "--d": "80ms" } as CSSProperties}>
+        <PixelBubble />
+        <RoomNote onGetStarted={onGetStarted} />
       </div>
-      {aside && (
-        <div className="hero__aside rise" style={{ "--d": "180ms" } as CSSProperties}>
-          {aside}
-        </div>
-      )}
+      <div className="hero__facts rise" style={{ "--d": "140ms" } as CSSProperties}>
+        <p>
+          Friends join from a link with just a name. The room deletes itself
+          after 1 hour, 24 hours or 7 days, or when you delete it. Then every
+          message is gone, for everyone.
+        </p>
+        <span>Free. Runs in the browser.</span>
+      </div>
     </section>
   );
 }

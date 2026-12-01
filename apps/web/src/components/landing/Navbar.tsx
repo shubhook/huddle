@@ -4,10 +4,9 @@ import { LogoMark } from "@/components/ui/LogoMark";
 
 interface NavbarProps {
   onOpenApp?: () => void;
-  onGetStarted?: () => void;
 }
 
-export function Navbar({ onOpenApp, onGetStarted }: NavbarProps) {
+export function Navbar({ onOpenApp }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -43,9 +42,6 @@ export function Navbar({ onOpenApp, onGetStarted }: NavbarProps) {
           >
             Sign in
           </a>
-          <button type="button" className="l-btn l-btn--sm" onClick={onGetStarted}>
-            Get started
-          </button>
         </div>
       </div>
     </header>
