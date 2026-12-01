@@ -8,13 +8,13 @@
 
 html:has(.landing),
 body:has(.landing) {
-  background: #1d4ed8;
+  background: #1435e2;
 }
 
 .landing {
   /* Blue theme. The landing redefines the shared tokens; the demo window and
      the small UI cards reset them so they still read as the real app. */
-  --page: #1d4ed8;
+  --page: #1435e2;
   --ink: #ffffff;
   --body: #e8eeff;
   --muted: #bfcefc;
@@ -29,9 +29,49 @@ body:has(.landing) {
   --l-col: min(1080px, calc(100% - 32px));
   --l-pad: clamp(20px, 5vw, 56px);
 
+  position: relative;
   min-height: 100vh;
   background: var(--page);
   color: var(--body);
+
+  /* Pixel field behind the hero. It fades out before the steps begin. */
+  .field {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1180px;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  .field canvas {
+    display: block;
+    image-rendering: pixelated;
+    opacity: 0;
+    transition: opacity 800ms var(--l-ease-out);
+  }
+
+  .field canvas[data-ready] {
+    opacity: 1;
+  }
+
+  /* Page-colored grid lines split the scaled-up pixels into squares. */
+  .field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(90deg, var(--page) 1px, transparent 1px),
+      linear-gradient(var(--page) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+
+  .rails,
+  .foot {
+    position: relative;
+    z-index: 1;
+  }
 
   h1,
   h2,
@@ -53,7 +93,7 @@ body:has(.landing) {
     border: 0;
     border-radius: 10px;
     background: #fff;
-    color: #1d4ed8;
+    color: #1435e2;
     font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
@@ -116,12 +156,15 @@ body:has(.landing) {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: #1d4ed8;
+    background: transparent;
     border-bottom: 1px solid transparent;
-    transition: border-color 200ms ease;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
   }
 
   .nav.is-scrolled {
+    background: #1435e2;
     border-color: var(--line);
   }
 

@@ -6,6 +6,7 @@ import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { Navbar } from "@/components/landing/Navbar";
+import { PixelField } from "@/components/landing/PixelField";
 import { Steps } from "@/components/landing/Steps";
 import "@/components/landing/landing.css";
 
@@ -39,6 +40,7 @@ export function LandingPage({ onOpenApp, onGetStarted }: LandingPageProps) {
 
   return (
     <div className="landing" ref={rootRef}>
+      <PixelField />
       <Navbar onOpenApp={onOpenApp} onGetStarted={onGetStarted} />
       <main className="rails">
         <Hero onGetStarted={onGetStarted} />
