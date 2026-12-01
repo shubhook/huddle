@@ -21,10 +21,18 @@ body:has(.flow) {
   --f-pixel: "Geist Pixel", var(--font-mono);
   --f-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
+  /* Fill the window and center the card in it. overflow clips the tall pixel
+     field, so the page only scrolls when the card itself doesn't fit. */
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  padding-bottom: 96px;
+  min-height: 100svh;
+  /* Equal top and bottom so the card sits in the true middle; 64px clears
+     the logo bar. */
+  padding: 64px 16px;
   box-sizing: border-box;
+  overflow: hidden;
   background: var(--page);
   font-family: var(--f-pixel);
 
@@ -36,7 +44,8 @@ body:has(.flow) {
   }
 
   .flow__top {
-    position: relative;
+    position: absolute;
+    inset: 0 0 auto;
     z-index: 1;
     display: flex;
     align-items: center;
@@ -54,8 +63,8 @@ body:has(.flow) {
   .sheet {
     position: relative;
     z-index: 1;
-    width: min(400px, calc(100% - 32px));
-    margin: 12vh auto 0;
+    width: min(400px, 100%);
+    margin: auto;
     padding: 32px 28px 28px;
     box-sizing: border-box;
     background: #fff;
@@ -304,7 +313,6 @@ body:has(.flow) {
 
   @media (max-width: 560px) {
     .sheet {
-      margin-top: 32px;
       padding: 24px 20px 20px;
     }
   }
