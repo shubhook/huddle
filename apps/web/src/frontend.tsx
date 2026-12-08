@@ -6,16 +6,41 @@
  */
 
 import { MotionConfig } from "motion/react";
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+
+/** Dev-only fixture lab. The production build defines NODE_ENV, so this branch is dropped. */
+const BreakUiLab =
+  process.env.NODE_ENV !== "production"
+    ? lazy(() => import("./dev/BreakUiLab").then((module) => ({ default: module.BreakUiLab })))
+    : null;
+
+const isLabHash = () => window.location.hash.startsWith("#/dev/break-ui");
+
+function Root() {
+  const [lab, setLab] = useState(isLabHash);
+  useEffect(() => {
+    const onHash = () => setLab(isLabHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  if (BreakUiLab && lab) {
+    return (
+      <Suspense fallback={null}>
+        <BreakUiLab />
+      </Suspense>
+    );
+  }
+  return <App />;
+}
 
 const elem = document.getElementById("root")!;
 const app = (
   <StrictMode>
     {/* Motion animations follow the system "reduce motion" setting. */}
     <MotionConfig reducedMotion="user">
-      <App />
+      <Root />
     </MotionConfig>
   </StrictMode>
 );
