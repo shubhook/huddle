@@ -29,7 +29,7 @@
 }
 
 .app {
-  --app-pixel: "Geist Pixel", var(--font-mono);
+  --app-pixel: "Geist Pixel", "Geist Pixel Fallback", var(--font-mono);
   --strong: #f5f6ff;
   --rail: #1435e2;
   --panel: #101423;
