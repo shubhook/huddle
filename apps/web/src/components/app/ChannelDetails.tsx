@@ -1,5 +1,5 @@
-import { formatCount } from "@/components/app/format";
 import { Avatar } from "@/components/app/Avatar";
+import { formatCount } from "@/components/app/format";
 import { Icon } from "@/components/ui/Icon";
 import { avatarUrl, type ChannelDetails as Details } from "@/lib/api";
 
@@ -58,7 +58,8 @@ export function ChannelDetails({
             <span>#</span>
             {channelName}
           </h3>
-          {created && <p>Created {created}</p>}
+          {/* Holds its line while loading, so the members list does not drop when it arrives. */}
+          <p aria-hidden={created ? undefined : true}>{created ? `Created ${created}` : "\u00a0"}</p>
         </div>
 
         <div className="side__label">

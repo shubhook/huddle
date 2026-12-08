@@ -573,6 +573,7 @@
 
   .faces {
     display: flex;
+    font-variant-numeric: tabular-nums;
     align-items: center;
     gap: 8px;
     height: 32px;

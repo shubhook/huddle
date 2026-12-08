@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { CopyRow } from "@/components/ui/CopyRow";
+import { StableLabel } from "@/components/ui/StableLabel";
 
 import "./dialogs.css";
 
@@ -99,7 +100,7 @@ export function NewChannelDialog({
             Cancel
           </button>
           <button type="submit" className="app-dialog__button app-dialog__button--primary" disabled={!slug || busy}>
-            {busy ? "Creating…" : "Create channel"}
+            <StableLabel current={busy ? "Creating…" : "Create channel"} labels={["Creating…", "Create channel"]} />
           </button>
         </div>
       </form>
@@ -179,7 +180,7 @@ function ConfirmEndDialog({
             }
           }}
         >
-          {busy ? "Ending…" : confirmLabel}
+          <StableLabel current={busy ? "Ending…" : confirmLabel} labels={["Ending…", confirmLabel]} />
         </button>
       </div>
     </Modal>
