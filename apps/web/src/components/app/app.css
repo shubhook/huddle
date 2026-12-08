@@ -1393,3 +1393,75 @@
     left: calc(64px + env(safe-area-inset-left, 0px));
   }
 }
+
+/*
+ * Overlay entrances. Panels slide in from the edge they live on, so it is clear
+ * where they came from and where they go back to. Closing is instant: the user
+ * asked for it and is already looking at what is behind. Transform and opacity
+ * only, and no movement when the user asks for reduced motion.
+ */
+.app {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@container (max-width: 1180px) {
+  .app[data-details] .scrim {
+    transition: opacity 240ms ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .app .details {
+      transition: transform 280ms var(--ease-drawer);
+
+      @starting-style {
+        transform: translateX(100%);
+      }
+    }
+  }
+}
+
+@container (max-width: 760px) {
+  .app[data-drawer] .scrim {
+    transition: opacity 240ms ease;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .app[data-drawer] :is(.rail, .side) {
+      transition: transform 280ms var(--ease-drawer);
+    }
+
+    /* Same start offset for both, so the rail and the channel list move the
+       same distance at the same speed, as one sheet. */
+    .app[data-drawer] :is(.rail, .side) {
+      @starting-style {
+        transform: translateX(-100vw);
+      }
+    }
+  }
+}
+
+/* An error or status line under the feed eases in rather than popping. */
+.app .notice {
+  transition: opacity 200ms ease, transform 200ms var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .notice {
+    @starting-style {
+      transform: none;
+    }
+  }
+}
