@@ -81,7 +81,7 @@ export function ChannelDetails({
                     tone={isMe ? 1 : undefined}
                     src={isMe ? myAvatarUrl : avatarUrl(member.id, member.avatarId)}
                   />
-                  <span className="member__name">
+                  <span className="member__name" title={member.username}>
                     {member.username}
                     {isMe && <span className="member__you">you</span>}
                   </span>
