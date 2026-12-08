@@ -25,6 +25,7 @@ body:has(.landing) {
 
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--page);
   color: var(--body);
   /* Geist Pixel everywhere on the landing; it only ships one weight. */
@@ -83,6 +84,8 @@ body:has(.landing) {
     position: sticky;
     top: 0;
     z-index: 20;
+    /* Clear the notch and status bar (viewport-fit=cover). */
+    padding-top: env(safe-area-inset-top, 0px);
     /* Background and border fade in on scroll (Motion, in Navbar.tsx). */
     border-bottom: 1px solid transparent;
   }
@@ -274,6 +277,7 @@ body:has(.landing) {
   /* Footer */
   .foot {
     border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .foot__in {

@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import type { Theme } from "@/components/app/useTheme";
 import "@/components/app/app.css";
+
+/** --panel in app.css, per theme. */
+const PANEL_COLOR: Record<Theme, string> = { dark: "#101423", light: "#ffffff" };
 
 interface ChatLayoutProps {
   theme: Theme;
@@ -30,6 +33,19 @@ export function ChatLayout({
   children,
   overlay,
 }: ChatLayoutProps) {
+  // The status bar and browser chrome match the app's own theme while it is open,
+  // then go back to the page's colour.
+  useEffect(() => {
+    if (embed) return;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    const previous = meta.content;
+    meta.content = PANEL_COLOR[theme];
+    return () => {
+      meta.content = previous;
+    };
+  }, [embed, theme]);
+
   return (
     <div className={embed ? "app-frame app-frame--embed" : "app-frame"}>
       <div

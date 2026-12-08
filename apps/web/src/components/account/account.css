@@ -27,8 +27,12 @@ body:has(.flow) {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  /* 64px clears the logo bar. */
-  padding: 64px 16px;
+  /* 64px clears the logo bar; the insets clear the notch and home indicator. */
+  padding:
+    calc(64px + env(safe-area-inset-top, 0px))
+    calc(16px + env(safe-area-inset-right, 0px))
+    calc(64px + env(safe-area-inset-bottom, 0px))
+    calc(16px + env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   overflow: hidden;
   background: var(--page);
@@ -43,7 +47,7 @@ body:has(.flow) {
 
   .flow__top {
     position: absolute;
-    inset: 0 0 auto;
+    inset: env(safe-area-inset-top, 0px) 0 auto;
     z-index: 1;
     display: flex;
     align-items: center;

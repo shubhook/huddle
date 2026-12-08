@@ -1372,3 +1372,30 @@
 .app :is(.feed, .side__scroll, .details__scroll, .rail__list) {
   overscroll-behavior: contain;
 }
+
+/* Edge to edge (viewport-fit=cover): the panel colour fills the notch and the
+   home indicator area, and the content is padded clear of them. */
+.app:not([data-embed]) {
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+@container (max-width: 760px) {
+  /* The drawer is positioned over the padding, so it pads itself. */
+  .app:not([data-embed])[data-drawer] :is(.rail, .side) {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .app:not([data-embed])[data-drawer] .rail {
+    padding-left: env(safe-area-inset-left, 0px);
+    width: calc(64px + env(safe-area-inset-left, 0px));
+  }
+
+  .app:not([data-embed])[data-drawer] .side {
+    left: calc(64px + env(safe-area-inset-left, 0px));
+  }
+}
