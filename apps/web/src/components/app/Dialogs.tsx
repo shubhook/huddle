@@ -89,6 +89,9 @@ export function NewChannelDialog({
             onChange={(event) => setName(event.target.value)}
             placeholder="design"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="done"
             maxLength={80}
             required
           />

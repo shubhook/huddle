@@ -52,6 +52,7 @@ export function Composer({ channelName, onSend, textareaRef }: ComposerProps) {
             else if (textareaRef) textareaRef.current = node;
           }}
           rows={1}
+          enterKeyHint="send"
           placeholder={placeholder}
           aria-label={placeholder}
           maxLength={MAX_MESSAGE_LENGTH}

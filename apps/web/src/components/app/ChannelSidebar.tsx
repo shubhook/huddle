@@ -119,6 +119,10 @@ export function ChannelSidebar({
             }
           }}
           placeholder="Jump to a channel"
+          enterKeyHint="go"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label="Jump to a channel"
         />
         {shortcut && <span className="kbd">⌘K</span>}
