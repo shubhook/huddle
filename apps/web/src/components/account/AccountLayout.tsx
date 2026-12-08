@@ -5,7 +5,7 @@ import { PixelField } from "@/components/landing/PixelField";
 import { BrandLink } from "@/components/ui/BrandLink";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { startGithubLogin } from "@/lib/api";
-import { PRESS, PRESS_TRANSITION, rise } from "@/lib/motion";
+import { PRESS, PRESS_TRANSITION, RISE_UI } from "@/lib/motion";
 import "@/components/account/account.css";
 import "@/components/account/room-entry.css";
 
@@ -34,7 +34,7 @@ export function AccountLayout({ title, lede, children, roomIcon }: AccountLayout
       <header className="flow__top">
         <BrandLink />
       </header>
-      <motion.section className={roomIcon ? "sheet room-entry" : "sheet"} {...rise(0.08)}>
+      <motion.section className={roomIcon ? "sheet room-entry" : "sheet"} {...RISE_UI}>
         {roomIcon ? (
           <header className="room-entry__header">
             <span className="room-entry__stamp"><Icon name={roomIcon} /></span>

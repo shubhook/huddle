@@ -101,14 +101,8 @@
       transform 120ms var(--ease);
   }
 
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :is(.icon-btn, .rail__ws, .send, .empty__card, .danger-btn, .feed__older, .banner button):enabled:hover {
-      transform: translateY(-1px);
-    }
-
-    .chan:enabled:hover { transform: translateX(2px); }
-  }
-
+  /* No hover movement here: these controls are pointed at dozens of times a
+     day, so the background change is the whole hover state. */
   @media (prefers-reduced-motion: no-preference) {
     :is(.chan, .icon-btn, .rail__ws, .send, .empty__card, .danger-btn):enabled:active {
       transform: scale(0.98);
@@ -936,7 +930,7 @@
       var(--panel-3) 100%
     );
     background-size: 200% 100%;
-    animation: app-shimmer 1.6s ease-in-out infinite;
+    animation: app-shimmer 1.6s linear infinite;
   }
 
   .skel__bone--avatar {
