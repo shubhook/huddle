@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
 import { Avatar } from "@/components/app/Avatar";
+import { formatCount } from "@/components/app/format";
 import { Icon } from "@/components/ui/Icon";
 import type { Theme } from "@/components/app/useTheme";
 
@@ -140,7 +141,7 @@ export function ProfileView({
             <h3>{workspaceName}</h3>
             <dl className="profile-page__facts">
               {role && <div><dt>Role</dt><dd>{roleLabel(role)}</dd></div>}
-              {channelCount !== undefined && <div><dt>Channels</dt><dd>{channelCount}</dd></div>}
+              {channelCount !== undefined && <div><dt>Channels</dt><dd>{formatCount(channelCount)}</dd></div>}
             </dl>
           </section>
         )}

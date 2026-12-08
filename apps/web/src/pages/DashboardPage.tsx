@@ -11,7 +11,7 @@ import { ChatLayout } from "@/components/app/ChatLayout";
 import { Composer, MAX_MESSAGE_LENGTH } from "@/components/app/Composer";
 import { DeleteChannelDialog, EndWorkspaceDialog, InviteDialog, NewChannelDialog } from "@/components/app/Dialogs";
 import { EmptyChannel } from "@/components/app/EmptyChannel";
-import { endsIn } from "@/components/app/format";
+import { endsIn, formatCount } from "@/components/app/format";
 import { MessageFeed, MessageSkeleton, type FeedItem } from "@/components/app/MessageFeed";
 import { ProfileView } from "@/components/app/ProfileView";
 import { useTheme } from "@/components/app/useTheme";
@@ -1139,7 +1139,7 @@ export function DashboardPage({
                 {memberCount !== null && (
                   <span className="faces faces--plain" title="Members in this workspace">
                     <Icon name="users" />
-                    {memberCount}
+                    {formatCount(memberCount)}
                   </span>
                 )}
                 {activeChannel && (

@@ -1,3 +1,4 @@
+import { formatCount } from "@/components/app/format";
 import { Avatar } from "@/components/app/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { avatarUrl, type ChannelDetails as Details } from "@/lib/api";
@@ -62,7 +63,7 @@ export function ChannelDetails({
 
         <div className="side__label">
           Members
-          {details && <span className="side__count">{details.members.length}</span>}
+          {details && <span className="side__count">{formatCount(details.members.length)}</span>}
         </div>
 
         {error ? (
