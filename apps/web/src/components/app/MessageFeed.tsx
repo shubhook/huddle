@@ -104,7 +104,9 @@ export function MessageFeed({
     if (!feed || !last) return;
     const mine = last.kind === "message" && last.delivery === "sending";
     if (nearBottom.current || mine) {
-      feed.scrollTo({ top: feed.scrollHeight, behavior: "smooth" });
+      // Instant: messages arrive and get sent many times an hour, and a smooth
+      // scroll on each one lags behind and re-targets when several land at once.
+      feed.scrollTop = feed.scrollHeight;
     }
   }, [last?.id, items.length]);
 

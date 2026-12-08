@@ -18,7 +18,7 @@ body:has(.flow) {
   --f-ink: #1b1b1b;
   --f-muted: #6b6b76;
   --f-line: #dcdce4;
-  --f-pixel: "Geist Pixel", var(--font-mono);
+  --f-pixel: "Geist Pixel", "Geist Pixel Fallback", var(--font-mono);
 
   /* Fill the window and center the card in it. overflow clips the tall pixel
      field, so the page only scrolls when the card itself doesn't fit. */
@@ -27,9 +27,12 @@ body:has(.flow) {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  /* Equal top and bottom so the card sits in the true middle; 64px clears
-     the logo bar. */
-  padding: 64px 16px;
+  /* 64px clears the logo bar; the insets clear the notch and home indicator. */
+  padding:
+    calc(64px + env(safe-area-inset-top, 0px))
+    calc(16px + env(safe-area-inset-right, 0px))
+    calc(64px + env(safe-area-inset-bottom, 0px))
+    calc(16px + env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   overflow: hidden;
   background: var(--page);
@@ -44,7 +47,7 @@ body:has(.flow) {
 
   .flow__top {
     position: absolute;
-    inset: 0 0 auto;
+    inset: env(safe-area-inset-top, 0px) 0 auto;
     z-index: 1;
     display: flex;
     align-items: center;
@@ -63,7 +66,10 @@ body:has(.flow) {
     position: relative;
     z-index: 1;
     width: min(400px, 100%);
-    margin: auto;
+    /* Near the middle for a typical card, but pinned by its top: an error or a
+       longer state grows the card downward instead of re-centering it and
+       moving the field the user is typing in. */
+    margin: clamp(0px, calc(50svh - 340px), 200px) auto auto;
     padding: 32px 28px 28px;
     box-sizing: border-box;
     background: #fff;

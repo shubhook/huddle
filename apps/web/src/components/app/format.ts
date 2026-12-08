@@ -1,9 +1,26 @@
-/** Two-letter initials: "maya" -> "MA", "ravi kumar" -> "RK". */
+/** Name suffixes that make poor initials: "Christopher Montgomery III" -> "CM", not "CI". */
+const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv", "phd", "md"]);
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** The first user-perceived character, so an emoji or accented letter stays whole. */
+function firstGrapheme(word: string): string {
+  return graphemes.segment(word)[Symbol.iterator]().next().value?.segment ?? "";
+}
+
+/** Two-letter initials: "maya" -> "MA", "ravi kumar" -> "RK", "🦊 Fox" -> "🦊F". */
 export function initials(name: string): string {
-  const parts = name.replace(/[_.-]/g, " ").trim().split(/\s+/).filter(Boolean);
+  const parts = name
+    .replace(/[_.-]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((part) => part && !SUFFIXES.has(part.toLowerCase().replace(/\.$/, "")));
   if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
+  if (parts.length === 1) {
+    const [first = "", second = ""] = Array.from(graphemes.segment(parts[0]!), (part) => part.segment);
+    return (first + second).toUpperCase();
+  }
+  return (firstGrapheme(parts[0]!) + firstGrapheme(parts[parts.length - 1]!)).toUpperCase();
 }
 
 /** A stable avatar colour (tone-2..tone-4) for a name. tone-1 is kept for "you". */
@@ -39,10 +56,13 @@ export function dayLabel(iso: string): string {
   const days = daysAgo(iso);
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
-  return new Date(iso).toLocaleDateString("en-US", {
+  const date = new Date(iso);
+  return date.toLocaleDateString("en-US", {
     weekday: "long",
     month: "short",
     day: "numeric",
+    // A date from another year would otherwise read as this year's.
+    year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
   });
 }
 
@@ -57,4 +77,11 @@ export function endsIn(iso: string, now = Date.now()): string {
   if (left < DAY_MS) return `Ends in ${Math.round(left / HOUR_MS)} h`;
   const days = Math.round(left / DAY_MS);
   return `Ends in ${days} ${days === 1 ? "day" : "days"}`;
+}
+
+const counts = new Intl.NumberFormat("en-US");
+
+/** "1,284" rather than "1284". */
+export function formatCount(value: number): string {
+  return counts.format(value);
 }

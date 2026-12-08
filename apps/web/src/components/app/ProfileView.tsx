@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
 
 import { Avatar } from "@/components/app/Avatar";
+import { formatCount } from "@/components/app/format";
 import { Icon } from "@/components/ui/Icon";
+import { StableLabel } from "@/components/ui/StableLabel";
 import type { Theme } from "@/components/app/useTheme";
 
 import "./profile.css";
@@ -93,7 +95,7 @@ export function ProfileView({
                 disabled={busy}
                 onClick={() => fileRef.current?.click()}
               >
-                {busy ? "Saving…" : avatarUrl ? "Change photo" : "Upload photo"}
+                <StableLabel current={busy ? "Saving…" : avatarUrl ? "Change photo" : "Upload photo"} labels={["Saving…", avatarUrl ? "Change photo" : "Upload photo"]} />
               </button>
               {avatarUrl && onAvatarRemove && (
                 <button type="button" disabled={busy} onClick={() => run(onAvatarRemove)}>
@@ -140,7 +142,7 @@ export function ProfileView({
             <h3>{workspaceName}</h3>
             <dl className="profile-page__facts">
               {role && <div><dt>Role</dt><dd>{roleLabel(role)}</dd></div>}
-              {channelCount !== undefined && <div><dt>Channels</dt><dd>{channelCount}</dd></div>}
+              {channelCount !== undefined && <div><dt>Channels</dt><dd>{formatCount(channelCount)}</dd></div>}
             </dl>
           </section>
         )}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { StableLabel } from "@/components/ui/StableLabel";
+
 /** A link with a Copy button. Shown without the scheme, copied in full. */
 export function CopyRow({
   className,
@@ -33,7 +35,7 @@ export function CopyRow({
           }
         }}
       >
-        {copied ? "Copied" : "Copy"}
+        <StableLabel current={copied ? "Copied" : "Copy"} labels={["Copy", "Copied"]} />
       </button>
     </div>
   );

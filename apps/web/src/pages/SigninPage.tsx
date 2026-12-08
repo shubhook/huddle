@@ -52,10 +52,11 @@ export function SigninPage({ onSubmit, onSignUp, error }: SigninPageProps) {
             required
           />
         </label>
-        <FormError message={error} />
         <PressButton className="btn btn--primary" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
         </PressButton>
+        {/* Below the button, so an error does not push it down as it arrives. */}
+        <FormError message={error} />
       </form>
       <p className="fine">
         <a href="#/join">Return with a guest recovery code</a>

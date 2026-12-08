@@ -31,7 +31,7 @@ export function ChannelHeader({
         <Icon name="menu" />
       </button>
       <div className="main__title">
-        <h1>
+        <h1 title={isChannel ? `#${title}` : title}>
           {isChannel && <span>#</span>}
           {title}
         </h1>

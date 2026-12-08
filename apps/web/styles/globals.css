@@ -7,6 +7,39 @@
  *   components/app/app.css
  */
 
+/*
+ * Local fonts sized to match the web fonts (from Google Fonts, display=swap), so
+ * text takes the same space before and after the swap and nothing moves when
+ * they arrive. Measured against each font's average advance and vertical metrics.
+ */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 102.07%;
+  ascent-override: 98.46%;
+  descent-override: 28.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Menlo");
+  size-adjust: 99.98%;
+  ascent-override: 100.52%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Pixel Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Menlo");
+  /* Geist Pixel is proportional, so this is measured on the app's own copy. */
+  size-adjust: 81.5%;
+  ascent-override: 123.3%;
+  descent-override: 36.2%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Light page */
   --page: #fdfdfd;
@@ -51,15 +84,39 @@
   --shadow-demo: 0 30px 80px -30px #00000059;
   --shadow-blue: 0 2px 10px #4b83fd33;
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
 body {
   margin: 0;
   background: var(--page);
+}
+
+html {
+  /* No gray flash on tap; every control has its own :active state. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone turns to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The chat app owns its scrolling. Pulling past the top of the feed must not
+   reload the page or rubber-band the whole shell. */
+html:has(.app-frame:not(.app-frame--embed)),
+html:has(.app-frame:not(.app-frame--embed)) body {
+  overscroll-behavior: none;
+}
+
+/* Controls are not content: a long press should not select a button's label
+   or open the link callout on a control. */
+button,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -113,7 +170,10 @@ a {
   font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 150ms ease,
+    background 150ms ease;
 }
 
 .btn:active {
@@ -131,8 +191,10 @@ a {
   box-shadow: var(--shadow-blue), inset 0 1px 0 #ffffff33;
 }
 
-.btn--primary:hover {
-  box-shadow: 0 6px 18px #4b83fd4d, inset 0 1px 0 #ffffff33;
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    box-shadow: 0 6px 18px #4b83fd4d, inset 0 1px 0 #ffffff33;
+  }
 }
 
 .btn--ghost {
@@ -142,9 +204,11 @@ a {
   box-shadow: var(--shadow-soft);
 }
 
-.btn--ghost:hover {
-  border-color: var(--line-2);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .btn--ghost:hover {
+    border-color: var(--line-2);
+    color: var(--ink);
+  }
 }
 
 .btn--sm {

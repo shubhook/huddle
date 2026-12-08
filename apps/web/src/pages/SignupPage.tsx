@@ -70,10 +70,11 @@ export function SignupPage({ onSubmit, onSignIn, error }: SignupPageProps) {
           />
           <small>At least 8 characters.</small>
         </label>
-        <FormError message={error} />
         <PressButton className="btn btn--primary" type="submit" disabled={busy}>
           {busy ? "Creating account…" : "Create account"}
         </PressButton>
+        {/* Below the button, so an error does not push it down as it arrives. */}
+        <FormError message={error} />
       </form>
       <p className="fine">
         Already have an account?{" "}

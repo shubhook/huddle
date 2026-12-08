@@ -14,7 +14,12 @@ export const WORKSPACE_LIFETIMES = {
 export type WorkspaceLifetime = keyof typeof WORKSPACE_LIFETIMES;
 
 export const new_workspace_schema = z.object({
-    name: z.string().min(1, "name is required"),
+    name: z
+        .string()
+        .trim()
+        .min(1, "name is required")
+        .max(80, "name must be at most 80 characters")
+        .refine((value) => !/\p{Cc}/u.test(value), "name cannot contain control characters"),
     // Defaults to never so clients written before expiry existed keep their old behaviour.
     expiresIn: z.enum(["1h", "24h", "7d", "never"]).default("never"),
 });

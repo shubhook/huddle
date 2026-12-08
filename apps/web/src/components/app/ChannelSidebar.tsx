@@ -119,6 +119,10 @@ export function ChannelSidebar({
             }
           }}
           placeholder="Jump to a channel"
+          enterKeyHint="go"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           aria-label="Jump to a channel"
         />
         {shortcut && <span className="kbd">⌘K</span>}
@@ -165,7 +169,7 @@ export function ChannelSidebar({
             <span className="chan__icon" aria-hidden>
               #
             </span>
-            <span className="chan__name">{channel.name}</span>
+            <span className="chan__name" title={channel.name}>{channel.name}</span>
             {channel.unread && channel.id !== activeId && <span className="chan__dot" />}
           </button>
         ))}
@@ -177,7 +181,7 @@ export function ChannelSidebar({
       <div className="side__foot">
         <Avatar name={username} tone={1} src={avatarUrl} />
         <div className="side__me">
-          <strong>{username}</strong>
+          <strong title={username}>{username}</strong>
           <span className={`presence presence--${presence}`} role="status">
             <span className="presence__dot" />
             {statusLabel}

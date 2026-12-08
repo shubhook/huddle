@@ -19,12 +19,13 @@ body:has(.landing) {
   --muted-2: #dbe4fe;
   --line: #ffffff24;
 
-  --l-pixel: "Geist Pixel", var(--font-mono);
+  --l-pixel: "Geist Pixel", "Geist Pixel Fallback", var(--font-mono);
   --l-col: min(1180px, calc(100% - 32px));
   --l-pad: 24px;
 
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--page);
   color: var(--body);
   /* Geist Pixel everywhere on the landing; it only ships one weight. */
@@ -83,6 +84,8 @@ body:has(.landing) {
     position: sticky;
     top: 0;
     z-index: 20;
+    /* Clear the notch and status bar (viewport-fit=cover). */
+    padding-top: env(safe-area-inset-top, 0px);
     /* Background and border fade in on scroll (Motion, in Navbar.tsx). */
     border-bottom: 1px solid transparent;
   }
@@ -136,7 +139,8 @@ body:has(.landing) {
   }
 
   .hero__facts p {
-    max-width: 440px;
+    /* Room for the line in the fallback font too, so it does not re-wrap on swap. */
+    max-width: 460px;
     margin: 0;
     font-size: 20px;
     line-height: 1.4;
@@ -273,6 +277,7 @@ body:has(.landing) {
   /* Footer */
   .foot {
     border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .foot__in {
