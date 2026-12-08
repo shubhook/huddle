@@ -97,6 +97,7 @@ export function WorkspaceSetupPage({ onDone }: WorkspaceSetupPageProps) {
             autoFocus
             value={name}
             onChange={(event) => setName(event.target.value)}
+            maxLength={80}
             required
           />
         </label>
