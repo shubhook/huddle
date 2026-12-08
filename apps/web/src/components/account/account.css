@@ -27,8 +27,7 @@ body:has(.flow) {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100svh;
-  /* Equal top and bottom so the card sits in the true middle; 64px clears
-     the logo bar. */
+  /* 64px clears the logo bar. */
   padding: 64px 16px;
   box-sizing: border-box;
   overflow: hidden;
@@ -63,7 +62,10 @@ body:has(.flow) {
     position: relative;
     z-index: 1;
     width: min(400px, 100%);
-    margin: auto;
+    /* Near the middle for a typical card, but pinned by its top: an error or a
+       longer state grows the card downward instead of re-centering it and
+       moving the field the user is typing in. */
+    margin: clamp(0px, calc(50svh - 340px), 200px) auto auto;
     padding: 32px 28px 28px;
     box-sizing: border-box;
     background: #fff;

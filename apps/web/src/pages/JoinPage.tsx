@@ -152,9 +152,37 @@ function JoinInvite({
   }
 
   if (load.kind === "loading") {
+    // The same controls as the screen it turns into, disabled, so the card is
+    // already its final size when the invite arrives.
     return (
-      <AccountLayout roomIcon="clock" title="Opening invite…" lede={<span role="status">Checking the invite link.</span>}>
-        {null}
+      <AccountLayout roomIcon="join" title="Opening invite…" lede={<span role="status">Checking the invite link.</span>}>
+        {currentUser ? (
+          <PressButton type="button" className="btn btn--primary" disabled>
+            Join
+          </PressButton>
+        ) : (
+          <>
+            <form aria-hidden>
+              <label className="f">
+                Display name
+                <input type="text" placeholder="Sam" disabled tabIndex={-1} />
+                <small>Everyone in the huddle will see this name.</small>
+              </label>
+              <PressButton className="btn btn--primary" type="button" disabled tabIndex={-1}>
+                Join as a guest
+              </PressButton>
+            </form>
+            <p className="room-entry__note">You’ll get a private recovery code when you join.</p>
+            <p className="fine">
+              <a href="#/join">Return with a guest recovery code</a>
+            </p>
+            <p className="fine">
+              <button type="button" onClick={onSignIn}>
+                Join with your account
+              </button>
+            </p>
+          </>
+        )}
       </AccountLayout>
     );
   }
