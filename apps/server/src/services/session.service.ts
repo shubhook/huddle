@@ -32,11 +32,17 @@ export async function startSession(userId: string, userAgent?: string, options: 
  * A valid signature is not enough. The row must exist, belong to the same user,
  * be unrevoked and unexpired. Old tokens without a sid fail here on purpose,
  * since they could never be revoked.
+ *
+ * The owner's isGuest flag comes back on session.user, so a guest check needs no
+ * second query.
  */
 export async function findActiveSession(token: VerifiedToken) {
     if (!token.sid || !token.userId) return null;
 
-    const session = await prisma.session.findUnique({ where: { id: token.sid } });
+    const session = await prisma.session.findUnique({
+        where: { id: token.sid },
+        include: { user: { select: { isGuest: true } } },
+    });
 
     if (
         !session ||

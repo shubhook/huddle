@@ -2,7 +2,9 @@ import { Router } from "express";
 import { asyncHandler } from "../utils/async-handler";
 import { requireAuth } from "../utils/auth";
 import { byBodyEmail, byIp, HOUR, MINUTE, rateLimit } from "../utils/rate-limit";
-import { getCurrentUser, handleGithubCallback, initiateGithubAuth, listSessions, logout, revokeAllUserSessions, revokeOneSession, signin, signup } from "../controllers/auth.controller";
+import { handleGithubCallback, initiateGithubAuth } from "../controllers/github.controller";
+import { signin, signup } from "../controllers/password.controller";
+import { getCurrentUser, listSessions, logout, revokeAllUserSessions, revokeOneSession } from "../controllers/sessions.controller";
 
 export const authRouter = Router();
 
