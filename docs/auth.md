@@ -19,12 +19,20 @@ Code: `apps/server/src/utils/cookies.ts`.
 
 `startSession` in `apps/server/src/services/session.service.ts` inserts a row (7 day expiry, optional user-agent) and signs `{ userId, sid }` with HS256.
 
-`requireAuth` and the WebSocket upgrade both:
+`requireAuth` (`apps/server/src/utils/auth.ts`) and the WebSocket upgrade (`apps/server/src/socket/index.ts`) both:
 
 1. Verify the signature and expiry (`apps/server/src/utils/token.ts`).
-2. Load the row. Refuse if it is missing, revoked, expired, or belongs to another user.
+2. Load the row with `findActiveSession`. Refuse if it is missing, revoked, expired, or belongs to another user.
 
 Old tokens with no `sid` fail on purpose. They could never be revoked.
+
+The same query reads the owner's `isGuest`. `requireAuth` sets `req.userId`, `req.sessionId` and `req.isGuest`.
+
+## Guest check
+
+`rejectGuests` goes after `requireAuth` on the routes guests may not use: `POST /workspaces`, `POST /workspaces/join/:token` and `PUT /users/me/avatar`. It reads `req.isGuest` and makes no query of its own. A guest gets `403 { code: "guest" }`. If `requireAuth` did not run first, `req.isGuest` is unset and the request gets 503, so a missing `requireAuth` blocks the route instead of opening it.
+
+Nothing turns a guest into a full account, so the flag read with the session holds for the whole request. See [temporary workspaces](./temporary.md) for what guests are.
 
 Expired rows are deleted at boot and hourly. Revoked rows stay until they expire, so a copied token cannot come back to life.
 
@@ -70,3 +78,16 @@ Matching on email alone was the old behavior. Signup does not verify email, so s
 - Failures redirect to `#/signin/<code>` (`github_denied`, `invalid_state`, `no_verified_email`, `email_in_use`, `github_failed`).
 
 There is no way to link GitHub to an existing password account, and no password reset.
+
+## Code
+
+Routes and rate limits are in `apps/server/src/routes/auth.routes.ts`. The handlers are split by sign-in method under `apps/server/src/controllers/`:
+
+| File | Handlers |
+| --- | --- |
+| `github.controller.ts` | `initiateGithubAuth`, `handleGithubCallback` |
+| `password.controller.ts` | `signup`, `signin` |
+| `sessions.controller.ts` | `getCurrentUser`, `logout`, `listSessions`, `revokeOneSession`, `revokeAllUserSessions` |
+| `auth-errors.ts` | `mapPrismaAuthError` and the shared "taken" message |
+
+Tests: `apps/server/src/controllers/auth.test.ts` covers the routes, `apps/server/src/utils/auth.test.ts` covers the guest check.
